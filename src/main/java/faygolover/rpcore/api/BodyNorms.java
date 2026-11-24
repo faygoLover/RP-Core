@@ -13,7 +13,7 @@ package faygolover.rpcore.api;
 public final class BodyNorms {
     private BodyNorms() {}
 
-    /** Тело относительно нормы своего пола и возраста. */
+    /** Тело относительно нормы своего пола и возраста. Порядок — от худого к полному (на него опирается гистерезис). */
     public enum BodyState {
         /** Сильно ниже нормы (ИМТ ниже 16 или жира меньше половины нижней границы). */
         EXHAUSTED,
@@ -60,8 +60,34 @@ public final class BodyNorms {
     /** Тело относительно нормы. Вес или жир неизвестны (NaN) — норма. */
     public static BodyState state(BodyProfile p, double weightKg, double fatPercent) {
         if (!Double.isFinite(weightKg) || !Double.isFinite(fatPercent)) return BodyState.NORMAL;
+        return classify(fatNorm(p.sex(), p.age()), bmi(p.heightCm(), weightKg), fatPercent);
+    }
+
+    /**
+     * То же с гистерезисом: от прошлого состояния {@code previous} уходят, только перейдя границу с запасом
+     * {@code fatMargin} п.п. жира и {@code bmiMargin} единиц ИМТ (граница «норма / выше нормы» на 20 % — вверх при 21 %,
+     * обратно при 19 %). {@code previous == null} — как {@link #state(BodyProfile, double, double)}.
+     * Чистая функция; память о прошлом состоянии игрока — {@link RpCoreAPI#bodyState}.
+     * @since 0.16.0
+     */
+    public static BodyState state(BodyProfile p, double weightKg, double fatPercent, @org.jetbrains.annotations.Nullable BodyState previous,
+                                  double fatMargin, double bmiMargin) {
+        if (!Double.isFinite(weightKg) || !Double.isFinite(fatPercent)) return BodyState.NORMAL;
         FatNorm n = fatNorm(p.sex(), p.age());
         double bmi = bmi(p.heightCm(), weightKg);
+        BodyState raw = classify(n, bmi, fatPercent);
+        if (previous == null || raw == previous) return raw;
+        double fm = Math.max(0, fatMargin), bm = Math.max(0, bmiMargin);
+        // Состояние не убывает ни по жиру, ни по ИМТ: сдвиг обеих величин назад к прошлому даёт «перешёл ли с запасом».
+        if (raw.ordinal() > previous.ordinal()) {
+            BodyState s = classify(n, bmi - bm, fatPercent - fm);
+            return s.ordinal() > previous.ordinal() ? s : previous;
+        }
+        BodyState s = classify(n, bmi + bm, fatPercent + fm);
+        return s.ordinal() < previous.ordinal() ? s : previous;
+    }
+
+    private static BodyState classify(FatNorm n, double bmi, double fatPercent) {
         if (bmi < 16 || fatPercent < n.low() / 2) return BodyState.EXHAUSTED;
         if (fatPercent < n.low() || bmi < 17.5) return BodyState.UNDER;
         if (fatPercent >= n.obese()) return BodyState.OBESE;

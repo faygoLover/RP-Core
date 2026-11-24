@@ -182,7 +182,10 @@ public final class CoreCommand {
         return n;
     }
 
-    /** Уровень и точный прогресс до следующего уровня (до сотых процента). */
+    /**
+     * Действующий уровень (дробный, если временно снижен) и точный прогресс наработанного до следующего уровня
+     * (до сотых процента).
+     */
     private static int showSkill(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         ServerPlayer p = EntityArgument.getPlayer(c, "player");
         ResourceLocation skill = skillArg(c);
@@ -191,16 +194,19 @@ public final class CoreCommand {
             c.getSource().sendFailure(Component.translatable("rpcore.cmd.skill_unmanaged", skill.toString()));
             return 0;
         }
+        double value = RpCoreAPI.skillValue(p, skill).orElse(lvl.getAsInt());
+        String shown = Math.abs(value - Math.rint(value)) < 0.05 ? String.valueOf(Math.round(value))
+                : String.format(java.util.Locale.ROOT, "%.1f", value);
         double progress = RpCoreAPI.skillProgress(p, skill);
         Component line;
         if (!Double.isFinite(progress)) {
-            line = Component.translatable("rpcore.cmd.skill_level", p.getDisplayName(), skill.toString(), lvl.getAsInt());
+            line = Component.translatable("rpcore.cmd.skill_level", p.getDisplayName(), skill.toString(), shown);
         } else if (progress >= 10) {
-            line = Component.translatable("rpcore.cmd.skill_max", p.getDisplayName(), skill.toString(), lvl.getAsInt());
+            line = Component.translatable("rpcore.cmd.skill_max", p.getDisplayName(), skill.toString(), shown);
         } else {
             int base = (int) Math.floor(progress);
             String pct = String.format(java.util.Locale.ROOT, "%.2f", (progress - base) * 100);
-            line = Component.translatable("rpcore.cmd.skill_progress", p.getDisplayName(), skill.toString(), lvl.getAsInt(), base, pct);
+            line = Component.translatable("rpcore.cmd.skill_progress", p.getDisplayName(), skill.toString(), shown, base, pct);
         }
         c.getSource().sendSuccess(() -> line, false);
         return lvl.getAsInt();

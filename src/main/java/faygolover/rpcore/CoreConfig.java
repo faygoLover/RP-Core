@@ -17,6 +17,8 @@ public final class CoreConfig {
     public static final ForgeConfigSpec.DoubleValue SKIP_FLOOR;
     public static final ForgeConfigSpec.BooleanValue POSTURES_ENABLED;
     public static final ForgeConfigSpec.DoubleValue POSTURE_STAND_DISTANCE;
+    public static final ForgeConfigSpec.DoubleValue BODY_HYSTERESIS_FAT;
+    public static final ForgeConfigSpec.DoubleValue BODY_HYSTERESIS_BMI;
 
     static {
         B.push("commands");
@@ -58,6 +60,14 @@ public final class CoreConfig {
         ACCESS_PERMISSION_LEVEL = B.comment("Ведущие: с таким уровнем прав на выделенном сервере игроку открыты все предметы RP-модов",
                         "(в сборках с замком). В одиночном мире и LAN не действует.")
                 .defineInRange("gm_permission_level", 2, 1, 4);
+        B.pop();
+
+        B.push("body");
+        BODY_HYSTERESIS_FAT = B.comment("Состояние тела (норма, выше нормы, ожирение…) меняется, только когда жир перешёл границу",
+                        "на столько процентных пунктов: граница 20 % — вверх при 21 %, обратно при 19 %. Слова и потолки не мигают.")
+                .defineInRange("hysteresis_fat_pp", 1.0, 0.0, 5.0);
+        BODY_HYSTERESIS_BMI = B.comment("То же для границ по индексу массы тела (16 и 17,5).")
+                .defineInRange("hysteresis_bmi", 0.3, 0.0, 2.0);
         B.pop();
         SPEC = B.build();
     }

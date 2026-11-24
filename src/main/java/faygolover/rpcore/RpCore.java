@@ -34,6 +34,7 @@ public class RpCore {
         var bus = MinecraftForge.EVENT_BUS;
         // Данные игрока семейства: общий жизненный цикл (PlayerStore, PersistentTag).
         faygolover.rpcore.data.PlayerStores.init(modBus, bus);
+        faygolover.rpcore.profile.BodyStates.register();
         registerTestData();
         bus.addListener(CoreCommand::register);
         bus.addListener(CoreCommand::logCompat);

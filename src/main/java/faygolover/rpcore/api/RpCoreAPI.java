@@ -615,9 +615,36 @@ public final class RpCoreAPI {
         return b == null ? Double.NaN : b.bodyFatPercent(player);
     }
 
-    /** Тело относительно нормы своего пола и возраста (сервер). Вес никто не ведёт — норма. @since 0.5.0 */
+    /**
+     * Тело относительно нормы своего пола и возраста. Вес никто не ведёт — норма. На сервере — с гистерезисом
+     * (с 0.16.0): прошлое состояние игрока хранится, и сменить его можно, только перейдя границу с запасом
+     * ({@code body} в {@code rpcore-common.toml}); так слова и потолки не мигают у границы. На клиенте — без памяти.
+     * @since 0.5.0
+     */
     public static BodyNorms.BodyState bodyState(Player player) {
-        return BodyNorms.state(profile(player), weightKg(player), bodyFatPercent(player));
+        return faygolover.rpcore.profile.BodyStates.state(player, weightKg(player), bodyFatPercent(player));
+    }
+
+    /**
+     * Баланс энергии у мода питания: −1 сильный недобор … 0 баланс … +1 сильный избыток; без мода питания — 0.
+     * @since 0.16.0
+     */
+    public static double energyBalance(Player player) {
+        NutritionProvider n = nutrition;
+        if (n == null) return 0;
+        double v = n.energyBalance(player);
+        return Double.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0;
+    }
+
+    /**
+     * Доля сохранённых мышц у мода питания, 0–1 (1 — ничего не потеряно); без мода питания — 1.
+     * @since 0.16.0
+     */
+    public static double muscleRealization(Player player) {
+        NutritionProvider n = nutrition;
+        if (n == null) return 1;
+        double v = n.muscleRealization(player);
+        return Double.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
     }
 
     /** Насколько хорошо человек сейчас учится, 0–1 (боль — у мода тела; без него — 1). @since 0.5.0 */
@@ -640,10 +667,35 @@ public final class RpCoreAPI {
         return false;
     }
 
-    /** Уровень навыка 0–10 или пусто, если навык никто не ведёт. */
+    /**
+     * Действующий уровень навыка 0–10 (целый) или пусто, если навык никто не ведёт. Для эффектов, где важна
+     * точность, — {@link #skillValue}; для того, что пишет уровень, — {@link #skillBase}.
+     */
     public static OptionalInt skill(Player player, ResourceLocation skill) {
         for (TraitProvider p : PROVIDERS) {
             if (p.managesSkill(skill)) return OptionalInt.of(Math.max(0, Math.min(10, p.skill(player, skill))));
+        }
+        return OptionalInt.empty();
+    }
+
+    /**
+     * Действующий уровень, дробный 0–10 (с временными поправками: потеря мышц, потолки состояния тела), или пусто,
+     * если навык никто не ведёт. @since 0.16.0
+     */
+    public static java.util.OptionalDouble skillValue(Player player, ResourceLocation skill) {
+        for (TraitProvider p : PROVIDERS) {
+            if (p.managesSkill(skill)) {
+                double v = p.skillValue(player, skill);
+                return java.util.OptionalDouble.of(Double.isFinite(v) ? Math.max(0, Math.min(10, v)) : p.skill(player, skill));
+            }
+        }
+        return java.util.OptionalDouble.empty();
+    }
+
+    /** Наработанный уровень 0–10 без временных поправок или пусто, если навык никто не ведёт. @since 0.16.0 */
+    public static OptionalInt skillBase(Player player, ResourceLocation skill) {
+        for (TraitProvider p : PROVIDERS) {
+            if (p.managesSkill(skill)) return OptionalInt.of(Math.max(0, Math.min(10, p.skillBase(player, skill))));
         }
         return OptionalInt.empty();
     }

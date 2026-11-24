@@ -14,13 +14,34 @@ public interface TraitProvider {
         return false;
     }
 
-    /** Уровень навыка, 0–10. Вызывается, только если {@link #managesSkill} вернул true. */
+    /**
+     * Действующий уровень навыка, 0–10, целый (округлённый {@link #skillValue}). Вызывается, только если
+     * {@link #managesSkill} вернул true.
+     */
     default int skill(Player player, ResourceLocation skill) {
         return 0;
     }
 
     /**
-     * Выставить уровень (команда ГМа): меняется наработанный уровень, дальше навык растёт и падает сам;
+     * Действующий уровень, дробный, 0–10: наработанный с временными поправками (потеря мышц, потолки состояния
+     * тела). По умолчанию — {@link #skill}.
+     * @since 0.16.0
+     */
+    default double skillValue(Player player, ResourceLocation skill) {
+        return skill(player, skill);
+    }
+
+    /**
+     * Наработанный уровень без временных поправок, 0–10. Его меняют опыт, ГМ, перки; временные поправки — нет.
+     * По умолчанию — {@link #skill}.
+     * @since 0.16.0
+     */
+    default int skillBase(Player player, ResourceLocation skill) {
+        return skill(player, skill);
+    }
+
+    /**
+     * Выставить уровень (команда ГМа): меняется наработанный уровень ({@link #skillBase}), дальше навык растёт сам;
      * {@code level < 0} — вернуть к стартовому. false — не умеет.
      */
     default boolean setSkill(Player player, ResourceLocation skill, int level) {

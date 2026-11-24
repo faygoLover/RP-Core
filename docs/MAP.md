@@ -1,6 +1,6 @@
 # RP Core — карта
 
-Версия на момент написания: 0.15.0 (16.11.2026). Факты по классам, событиям, пакетам и командам — `docs/INDEX.md`.
+Версия на момент написания: 0.16.0 (24.11.2026). Факты по классам, событиям, пакетам и командам — `docs/INDEX.md`.
 
 ## 1. Что делает и чего не делает
 
@@ -62,7 +62,7 @@ Needs восстанавливает сон.
 | `data` | внутренняя часть данных игрока | `PlayerStores` |
 | `time` | время RP | `RpTime`; команда — `command/TimeCommand` |
 | `pose` | позы `/sit`, `/lay`, сон `/sleep` | `Postures` |
-| `profile` | анкета тела, вкусы, вайп персонажа | `ProfileServer`, `CharacterWipe` |
+| `profile` | анкета тела, вкусы, вайп персонажа, память состояния тела (гистерезис) | `ProfileServer`, `CharacterWipe`, `BodyStates` |
 | `photo` | фото игроков и картинки по ключу (сервер) | `PhotoServer`, `PictureServer`; API — `api/Photos`, `api/Pictures` |
 | `access` | «замок семейства»: скрытие предметов RP-модов без ключа ведущего | `RpAccess`, `AccessServer` |
 | `command` | `/rpcore`, `/rpcore point`, `/rptime` | `CoreCommand` |
@@ -100,6 +100,7 @@ Needs восстанавливает сон.
 |---|---|---|---|---|
 | анкета тела | игрок, `PlayerPersisted` | `rpcore_profile` | остаётся (ванильный раздел) | `ProfilePackets.Sync` на входе, возрождении, смене измерения |
 | вкусы | игрок, `PlayerPersisted` | `rpcore_taste` | остаётся | `ProfilePackets.TasteSync` |
+| прошлое состояние тела (гистерезис, 0.16) | игрок, `PersistentTag` | `rpcore_body` (`state`) | переносится | — (клиент считает без памяти) |
 | отметки переноса (секунда неуязвимости) | игрок, `getPersistentData` | `rpcore_tp_until`, `rpcore_tp_safe_until` | теряются (временные) | — |
 | точки прибытия | мир, `SavedData` | `rpcore_anchors` | — | — |
 | счётчик номеров меток | мир, `SavedData` | `rpcore_marks` | — | — |
@@ -124,7 +125,8 @@ Needs восстанавливает сон.
 
 - `config/rpcore-common.toml` (`CoreConfig`, тип COMMON): разделы `commands` (`debug_commands`), `photo`
   (`min_interval_seconds`), `rptime` (`enabled`), `time` (`day_length_minutes`, `skip_floor`), `postures`
-  (`enabled`, `stand_distance`), `access` (`gm_permission_level`). Обычный `ForgeConfigSpec`.
+  (`enabled`, `stand_distance`), `access` (`gm_permission_level`), `body` (`hysteresis_fat_pp`,
+  `hysteresis_bmi` — запас для смены состояния тела, 0.16). Обычный `ForgeConfigSpec`.
 - `config/rpcore-client.toml` (`client/CoreClientConfig`): ключ ведущего, режим пустой руки, вид эффектов.
 - `config/rpcore-hud.json` — раскладка HUD игрока.
 - `SettingsBinder` — механизм для модов; сам Core им не пользуется.
@@ -161,11 +163,13 @@ Needs восстанавливает сон.
 
 ## 10. Тесты
 
-`python ../_family/family.py verify --tests "RP Core"` — 17 игровых тестов (GameTest), идут без Curios:
+`python ../_family/family.py verify --tests "RP Core"` — 19 игровых тестов (GameTest), идут без Curios:
 - `PlayerStoreTests` (7): ветка в `ForgeCaps` под id хранилища, смерть, возврат из Края, вход/смена
   измерения/выход, версия и миграция, раздел `PersistentTag`, поздняя регистрация;
 - `SettingsBinderTests` (4): файл совпадает до байта с собранным прежними вызовами (три стиля), чтение, границы, `set`;
-- `CoreBricksTests` (6): `Worn` без Curios, эталон времени, `Matcher`, ответы розеток по умолчанию, психика и свет, достижение.
+- `CoreBricksTests` (8): `Worn` без Curios, эталон времени, `Matcher`, ответы розеток по умолчанию (в том числе
+  `skillValue`/`skillBase`, `energyBalance`/`muscleRealization`), психика и свет, достижение, отчёт совместимости,
+  гистерезис состояния тела.
 
 Добавил розетку или механизм — тест сюда же: ответ без поставщика и «вызов доходит». Тестовые хранилища
 регистрирует `RpCore.registerTestData` только при запуске тестов самого Core.

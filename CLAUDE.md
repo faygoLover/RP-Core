@@ -20,14 +20,14 @@
 - Импортировать моды семейства (кроме FL Render — и то только в `client/effect`, `client/gm`).
 - Менять id (`rpcore:hidden_plate`, `wall_holder`, `vacuum_holder`, `owner_tag`, `number_tag`, эффекты), имена
   данных мира (`rpcore_anchors`, `rpcore_marks`, `rpcore_character_wipes`), разделы игрока (`rpcore_profile`,
-  `rpcore_taste`), ключи `rpcore-common.toml`, состав пакетов канала `rpcore:main`.
+  `rpcore_taste`, `rpcore_body`), ключи `rpcore-common.toml`, состав пакетов канала `rpcore:main`.
 - Добавлять новое в `gm/`, `client/gm/`, `effect/`: это уедет в отдельный мод (план, T5.1).
 - Push, выпуск, живой сервер — только по слову Алекса.
 
 ## Команды
 ```
 gradlew.bat build                                        # jar в build/libs
-python ../_family/family.py verify --tests "RP Core"    # компиляция, связи, игровые тесты (17)
+python ../_family/family.py verify --tests "RP Core"    # компиляция, связи, игровые тесты (19)
 python ../_family/family.py sync                         # разложить jar в _family/libs после сборки
 python ../_family/tools/mapgen.py "RP Core"             # пересоздать docs/INDEX.md
 ```

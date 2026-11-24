@@ -3,6 +3,8 @@ package faygolover.rpcore.gametest;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonPrimitive;
 import faygolover.rpcore.RpCore;
+import faygolover.rpcore.api.BodyNorms;
+import faygolover.rpcore.api.BodyProfile;
 import faygolover.rpcore.api.BodyProvider;
 import faygolover.rpcore.api.MindProvider;
 import faygolover.rpcore.api.RpCoreAPI;
@@ -23,8 +25,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import java.util.List;
 
 /**
- * Малые общие механизмы RP Core 0.15: надетое ({@link Worn}) без Curios, эталон времени тела, {@link Matcher},
- * розетки с ответами по умолчанию (тело, психика, знания, свет), выдача достижения по id.
+ * Малые общие механизмы RP Core 0.15–0.16: надетое ({@link Worn}) без Curios, эталон времени тела, {@link Matcher},
+ * розетки с ответами по умолчанию (тело, психика, знания, свет, уровни навыков, питание), выдача достижения по id,
+ * гистерезис состояния тела.
  */
 @GameTestHolder(RpCore.MODID)
 @PrefixGameTestTemplate(false)
@@ -115,9 +118,77 @@ public final class CoreBricksTests {
             });
             if (RpCoreAPI.grantKnowledge(p, know) != 1 || RpCoreAPI.grantKnowledge(p, know) != 0) h.fail("Ответ мода черт не дошёл");
             if (RpCoreAPI.grantKnowledge(p, new ResourceLocation(RpCore.MODID, "other")) != -1) h.fail("Чужое знание «выдано»");
+
+            // 0.16.0: дробный и наработанный уровень. Старый поставщик (только skill) — оба равны skill.
+            ResourceLocation oldSkill = new ResourceLocation(RpCore.MODID, "test_skill_old");
+            ResourceLocation newSkill = new ResourceLocation(RpCore.MODID, "test_skill_new");
+            RpCoreAPI.registerProvider(new TraitProvider() {
+                @Override
+                public boolean managesSkill(ResourceLocation s) {
+                    return s.equals(oldSkill);
+                }
+
+                @Override
+                public int skill(Player player, ResourceLocation s) {
+                    return 7;
+                }
+            });
+            RpCoreAPI.registerProvider(new TraitProvider() {
+                @Override
+                public boolean managesSkill(ResourceLocation s) {
+                    return s.equals(newSkill);
+                }
+
+                @Override
+                public int skill(Player player, ResourceLocation s) {
+                    return 5;
+                }
+
+                @Override
+                public double skillValue(Player player, ResourceLocation s) {
+                    return 4.6;
+                }
+
+                @Override
+                public int skillBase(Player player, ResourceLocation s) {
+                    return 8;
+                }
+            });
+            if (RpCoreAPI.skillValue(p, oldSkill).orElse(-1) != 7 || RpCoreAPI.skillBase(p, oldSkill).orElse(-1) != 7)
+                h.fail("Старый поставщик: skillValue и skillBase не равны skill");
+            if (Math.abs(RpCoreAPI.skillValue(p, newSkill).orElse(-1) - 4.6) > 1e-9 || RpCoreAPI.skillBase(p, newSkill).orElse(-1) != 8
+                    || RpCoreAPI.skill(p, newSkill).orElse(-1) != 5) h.fail("Ответ поставщика о дробном и наработанном уровне не дошёл");
+            ResourceLocation none = new ResourceLocation(RpCore.MODID, "test_skill_none");
+            if (RpCoreAPI.skillValue(p, none).isPresent() || RpCoreAPI.skillBase(p, none).isPresent()) h.fail("Никем не ведомый навык «есть»");
+
+            // 0.16.0: питание. В тестах Core мода питания нет — баланс 0, мышцы целы.
+            if (RpCoreAPI.nutrition() == null && (RpCoreAPI.energyBalance(p) != 0 || RpCoreAPI.muscleRealization(p) != 1))
+                h.fail("Без мода питания баланс не 0 или мышцы не 1");
         } finally {
             PlayerStoreTests.remove(h, p);
         }
+        h.succeed();
+    }
+
+    /** Состояние тела с гистерезисом: граница переходится только с запасом, в обе стороны; без прошлого — как раньше. */
+    @GameTest(template = T, batch = "core_bricks_8")
+    public static void bodyHysteresis(GameTestHelper h) {
+        BodyProfile man = new BodyProfile(BodyProfile.Sex.MALE, 25, 175, true);   // жир: 8 / 20 / 25
+        double w = 70;                                                            // ИМТ 22,9
+        BodyNorms.BodyState N = BodyNorms.BodyState.NORMAL, O = BodyNorms.BodyState.OVER, U = BodyNorms.BodyState.UNDER;
+        if (BodyNorms.state(man, w, 20.5, null, 1, 0.3) != O) h.fail("Без прошлого состояния гистерезис не должен действовать");
+        if (BodyNorms.state(man, w, 20.5, N, 1, 0.3) != N) h.fail("Норма → выше нормы раньше запаса (20,5 % при границе 20 и запасе 1)");
+        if (BodyNorms.state(man, w, 21.0, N, 1, 0.3) != O) h.fail("Норма → выше нормы не сработала на 21 %");
+        if (BodyNorms.state(man, w, 19.5, O, 1, 0.3) != O) h.fail("Выше нормы → норма раньше запаса (19,5 %)");
+        if (BodyNorms.state(man, w, 18.9, O, 1, 0.3) != N) h.fail("Выше нормы → норма не сработала на 18,9 %");
+        if (BodyNorms.state(man, w, 30, N, 1, 0.3) != BodyNorms.BodyState.OBESE) h.fail("Скачок через две границы не дошёл до ожирения");
+        if (BodyNorms.state(man, w, 7.5, N, 1, 0.3) != N) h.fail("Норма → ниже нормы раньше запаса (7,5 % при границе 8)");
+        if (BodyNorms.state(man, w, 6.9, N, 1, 0.3) != U) h.fail("Норма → ниже нормы не сработала на 6,9 %");
+        double h2 = 1.75 * 1.75;
+        if (BodyNorms.state(man, 17.6 * h2, 15, U, 1, 0.3) != U) h.fail("ИМТ 17,6: ниже нормы → норма раньше запаса 0,3");
+        if (BodyNorms.state(man, 17.9 * h2, 15, U, 1, 0.3) != N) h.fail("ИМТ 17,9: ниже нормы → норма не сработала");
+        if (BodyNorms.state(man, w, 20.5, N, 0, 0) != O) h.fail("Нулевой запас — не как без гистерезиса");
+        if (BodyNorms.state(man, Double.NaN, 20, O, 1, 0.3) != N) h.fail("Вес неизвестен — не норма");
         h.succeed();
     }
 

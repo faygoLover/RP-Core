@@ -1,5 +1,20 @@
 # RP Core — что менялось
 
+## 0.16.0 (24.11.2026) — розетки для Веса 2.0
+
+Только добавления: подписи не менялись, все моды семейства собираются против этой версии без правок.
+
+- `NutritionProvider.energyBalance`, `muscleRealization` (по умолчанию 0 и 1) и обёртки `RpCoreAPI.energyBalance`,
+  `muscleRealization` — баланс энергии и доля сохранённых мышц от мода питания.
+- `TraitProvider.skillValue` (дробный действующий уровень), `skillBase` (наработанный без временных поправок), по
+  умолчанию — `skill`; обёртки `RpCoreAPI.skillValue` (`OptionalDouble`), `skillBase` (`OptionalInt`). `/rpcore skill`
+  показывает действующий уровень дробным, если он временно снижен.
+- `BodyNorms.state(…, previous, fatMargin, bmiMargin)` — состояние тела с гистерезисом. `RpCoreAPI.bodyState` на сервере
+  теперь помнит прошлое состояние игрока (раздел `rpcore_body`) и меняет его, только когда граница пройдена с запасом;
+  запас — раздел `body` в `rpcore-common.toml` (`hysteresis_fat_pp` 1,0, `hysteresis_bmi` 0,3).
+- Событие `PatientExaminedEvent(examiner, patient)` — медик осмотрел пациента.
+- Тест `CoreBricksTests.bodyHysteresis`, проверки новых ответов по умолчанию.
+
 ## 0.15.0 (16.11.2026) — общие механизмы для модов семейства
 
 Только добавления: прежний API не менялся, старые jar модов работают с этой версией.
