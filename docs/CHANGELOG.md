@@ -5,7 +5,7 @@
 Только добавления: подписи не менялись, все моды семейства собираются против этой версии без правок.
 
 - `NutritionProvider.energyBalance`, `muscleRealization` (по умолчанию 0 и 1) и обёртки `RpCoreAPI.energyBalance`,
-  `muscleRealization` — баланс энергии и доля сохранённых мышц от мода питания.
+  `muscleRealization` — баланс энергии и множитель действующих Силы и Телосложения от потери мышц (мод питания).
 - `TraitProvider.skillValue` (дробный действующий уровень), `skillBase` (наработанный без временных поправок), по
   умолчанию — `skill`; обёртки `RpCoreAPI.skillValue` (`OptionalDouble`), `skillBase` (`OptionalInt`). `/rpcore skill`
   показывает действующий уровень дробным, если он временно снижен.

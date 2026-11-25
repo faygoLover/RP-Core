@@ -4,7 +4,7 @@
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 114 файлов, 11738 строк Java.
+Всего: 114 файлов, 11739 строк Java.
 
 ## 1. Пакеты
 
@@ -12,7 +12,7 @@
 |---|---:|---:|
 | `faygolover.rpcore` | 2 | 209 |
 | `faygolover.rpcore.access` | 2 | 151 |
-| `faygolover.rpcore.api` | 19 | 2439 |
+| `faygolover.rpcore.api` | 19 | 2440 |
 | `faygolover.rpcore.api.config` | 1 | 352 |
 | `faygolover.rpcore.api.data` | 3 | 461 |
 | `faygolover.rpcore.api.event` | 18 | 653 |
@@ -56,7 +56,7 @@
 - `NutritionProvider` (interface), 106 — Мод питания (RP Culinary): сытость в калориях, вода, нутриенты, вес и жир.
 - `Photos`, 39 — Фото игроков — сервер (медкарта RP Medicine, аватарки RP PDA).
 - `Pictures`, 48 — Картинки по ключу — сервер (свои аватарки RP PDA, в том числе у NPC).
-- `RpCoreAPI`, 798 — Точка встречи модов семейства RP.
+- `RpCoreAPI`, 799 — Точка встречи модов семейства RP.
 - `RpIds`, 230 — Общие названия навыков и черт.
 - `SleepProvider` (interface), 17 — Мод, который ведёт сон (RP Needs).
 - `StaminaProvider` (interface), 66 — Мод выносливости (RP Stamina).
