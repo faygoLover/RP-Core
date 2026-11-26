@@ -195,4 +195,29 @@ public interface BodyProvider {
     default boolean infect(Player player, double sepsis, double hours) {
         return false;
     }
+
+    /**
+     * Снимок медсостояния игрока (раны, кровь, лекарства, лежит ли) для возврата позже (RP Boss). null — не умею.
+     * @since 0.17.0
+     */
+    @org.jetbrains.annotations.Nullable
+    default net.minecraft.nbt.CompoundTag snapshot(net.minecraft.server.level.ServerPlayer player) {
+        return null;
+    }
+
+    /**
+     * Вернуть снимок {@link #snapshot}: сначала снять текущее (нокдаун, клиническая смерть), потом загрузить и отправить
+     * клиенту. false — не умею (снимок чужого формата, другой мод тела). @since 0.17.0
+     */
+    default boolean restore(net.minecraft.server.level.ServerPlayer player, net.minecraft.nbt.CompoundTag snapshot) {
+        return false;
+    }
+
+    /**
+     * Насколько медленнее растёт стресс от того, что в крови (боевые стимуляторы Medicine): 0 — как обычно, 1 — не растёт.
+     * Читает мод психики. @since 0.17.0
+     */
+    default double stressResist(Player player) {
+        return 0;
+    }
 }

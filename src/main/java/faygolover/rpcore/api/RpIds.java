@@ -226,4 +226,26 @@ public final class RpIds {
      * целым предметом, когда доеден). @since 0.10.0
      */
     public static final ResourceLocation FOOD_PORTIONS = id("food/portions");
+
+    // ------------------------------------------------------------------ правила тела (0.17.0)
+    /**
+     * Что поставщик правил тела ({@link BodyRulesProvider}) может запретить. Строки менять нельзя: они в пресетах RP Boss.
+     * Раны: перелом, вывих, отрыв, артерия, внутреннее кровотечение, ожог, инородное тело, глаза, пневмоторакс,
+     * мгновенная смерть от попадания в голову. Состояния: нокаут от кровопотери, болевой шок, потеря сознания,
+     * туннельное зрение, дрожь, расход выносливости, стресс.
+     * @since 0.17.0
+     */
+    public static final List<String> BODY_RULES = List.of(
+            "fracture", "dislocation", "amputation", "artery", "internal_bleeding",
+            "burn", "foreign_body", "eyes", "pneumothorax", "headshot_death",
+            "blood_knockout", "pain_shock", "unconscious", "tunnel_vision", "tremor", "stamina", "stress");
+
+    // ------------------------------------------------------------------ пятна (0.17.0)
+    /** Виды пятен розетки {@link StainProvider}. @since 0.17.0 */
+    public static final String STAIN_BLOOD = "blood";
+    public static final String STAIN_VOMIT = "vomit";
+    public static final String STAIN_BLOODY_VOMIT = "bloody_vomit";
+    public static final String STAIN_MUD = "mud";
+    public static final String STAIN_SOOT = "soot";
+    public static final String STAIN_DUST = "dust";
 }

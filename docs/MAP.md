@@ -1,6 +1,6 @@
 # RP Core — карта
 
-Версия на момент написания: 0.16.0 (24.11.2026). Факты по классам, событиям, пакетам и командам — `docs/INDEX.md`.
+Версия на момент написания: 0.17.0 (26.11.2026). Факты по классам, событиям, пакетам и командам — `docs/INDEX.md`.
 
 ## 1. Что делает и чего не делает
 
@@ -34,6 +34,13 @@ RP Core — связующая библиотека семейства RP-мод
 **Вопрос к розетке.** мод зовёт `RpCoreAPI.body()` (или обёртку вроде `RpCoreAPI.unconscious(p)`) → Core отдаёт
 зарегистрированного поставщика или ответ по умолчанию → мод обходится простой версией, если поставщика нет.
 Что поставщик ведёт на самом деле — `BodyProvider.handles(id)`, `RpCoreAPI.nutritionHandles(id)`; id — в `RpIds`.
+
+**Розетки 0.17 (запросы 4 и 7 от 26.11).** Правила тела `BodyRulesProvider` — поставщиков несколько (RP Boss),
+читает мод тела: `RpCoreAPI.bodyForbids(p, id)` (ИЛИ, id — `RpIds.BODY_RULES`), `bodyToughness(p)` (произведение).
+У `BodyProvider` — `snapshot`/`restore` (снимок медсостояния) и `stressResist` (стимуляторы, читает психика).
+Событие `RpDeathEvent` (отменяемое) шлёт мод тела перед клинической смертью и смертью. `DraggableBody` — чужая
+сущность-тело, которую мод тела волочёт. Пятна на полу: `StainProvider` (RP Pollution), `RpCoreAPI.stain` — без
+поставщика false, виды `RpIds.STAIN_*`.
 
 **Событие.** мод-источник шлёт событие Core в шину Forge (`MinecraftForge.EVENT_BUS.post`) → слушают все, кому
 надо. Пример: `/rptime sleep` → `TimeCommand` → `RpTimeSkipEvent` → Medicine заживляет раны, Culinary тратит еду,

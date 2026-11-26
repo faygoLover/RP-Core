@@ -90,6 +90,63 @@ public final class RpCoreAPI {
         return b == null || b.handsFree(player);
     }
 
+    // ------------------------------------------------------------------ правила тела (0.17.0)
+
+    private static final Map<ResourceLocation, BodyRulesProvider> BODY_RULES = new LinkedHashMap<>();
+
+    /**
+     * Поставщик правил тела (RP Boss). Несколько; тот же id второй раз заменяет прежнего. @since 0.17.0
+     */
+    public static void registerBodyRules(ResourceLocation id, BodyRulesProvider provider) {
+        synchronized (BODY_RULES) {
+            if (provider == null) BODY_RULES.remove(id);
+            else BODY_RULES.put(id, provider);
+        }
+    }
+
+    private static List<BodyRulesProvider> bodyRules() {
+        synchronized (BODY_RULES) {
+            return BODY_RULES.isEmpty() ? List.of() : List.copyOf(BODY_RULES.values());
+        }
+    }
+
+    /** Запрещено ли правило тела ({@link RpIds#BODY_RULES}) хоть одним поставщиком; без них — нет. Сервер. @since 0.17.0 */
+    public static boolean bodyForbids(Player player, String rule) {
+        for (BodyRulesProvider p : bodyRules()) if (p.forbids(player, rule)) return true;
+        return false;
+    }
+
+    /** Множитель живучести: произведение по поставщикам; без них — 1. Сервер. @since 0.17.0 */
+    public static double bodyToughness(Player player) {
+        double k = 1.0;
+        for (BodyRulesProvider p : bodyRules()) {
+            double t = p.toughness(player);
+            if (t > 0 && Double.isFinite(t)) k *= t;
+        }
+        return k;
+    }
+
+    // ------------------------------------------------------------------ пятна на полу (0.17.0)
+
+    private static volatile StainProvider stains;
+
+    /** Поставщик пятен (RP Pollution). Один. @since 0.17.0 */
+    public static synchronized void registerStains(StainProvider provider) {
+        if (accept("пятен", stains, provider)) stains = provider;
+    }
+
+    /** Есть ли поставщик пятен. @since 0.17.0 */
+    public static boolean stainsAvailable() {
+        return stains != null;
+    }
+
+    /** Оставить пятно; поставщика нет или пятно не легло — false (делай по-старому). Сервер. @since 0.17.0 */
+    public static boolean stain(net.minecraft.server.level.ServerLevel level, double x, double y, double z,
+                                String kind, float amount, float radius) {
+        StainProvider p = stains;
+        return p != null && p.stain(level, x, y, z, kind, amount, radius);
+    }
+
     // ------------------------------------------------------------------ питание
 
     private static volatile NutritionProvider nutrition;

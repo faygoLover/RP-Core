@@ -263,4 +263,40 @@ public final class CoreBricksTests {
                 && i.state() == RpCoreAPI.CompatState.ABSENT)) h.fail("RP Core не сообщил о своей интеграции с Curios");
         h.succeed();
     }
+
+    /** Правила тела (0.17.0): без поставщиков — ничего не запрещено и живучесть 1; несколько — ИЛИ и произведение. Пятна без поставщика — «нет». */
+    @GameTest(template = T, batch = "core_bricks_9")
+    public static void bodyRulesAndStains(GameTestHelper h) {
+        ServerPlayer p = PlayerStoreTests.player(h);
+        ResourceLocation a = new ResourceLocation(RpCore.MODID, "test_rules_a"), b = new ResourceLocation(RpCore.MODID, "test_rules_b");
+        try {
+            if (RpCoreAPI.bodyForbids(p, "fracture") || RpCoreAPI.bodyToughness(p) != 1.0) h.fail("Без поставщиков правила есть");
+            RpCoreAPI.registerBodyRules(a, new faygolover.rpcore.api.BodyRulesProvider() {
+                @Override
+                public double toughness(Player player) {
+                    return 2.0;
+                }
+            });
+            RpCoreAPI.registerBodyRules(b, new faygolover.rpcore.api.BodyRulesProvider() {
+                @Override
+                public boolean forbids(Player player, String rule) {
+                    return player == p && rule.equals("fracture");
+                }
+
+                @Override
+                public double toughness(Player player) {
+                    return 1.5;
+                }
+            });
+            if (!RpCoreAPI.bodyForbids(p, "fracture") || RpCoreAPI.bodyForbids(p, "burn")) h.fail("Запрет дошёл не так");
+            if (Math.abs(RpCoreAPI.bodyToughness(p) - 3.0) > 1e-9) h.fail("Живучесть не произведение: " + RpCoreAPI.bodyToughness(p));
+            if (!faygolover.rpcore.api.RpIds.BODY_RULES.contains("headshot_death")) h.fail("Нет id правила");
+            if (!RpCoreAPI.stainsAvailable() && RpCoreAPI.stain(p.serverLevel(), 0, 0, 0, "blood", 1, 1)) h.fail("Пятно без поставщика");
+        } finally {
+            RpCoreAPI.registerBodyRules(a, null);
+            RpCoreAPI.registerBodyRules(b, null);
+            PlayerStoreTests.remove(h, p);
+        }
+        h.succeed();
+    }
 }
