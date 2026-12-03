@@ -33,9 +33,19 @@ public final class RpIds {
     public static final ResourceLocation STRENGTH = id("strength");
     /** Телосложение (бывшая «Форма»; растёт от нагрузки: бег, плавание, лестницы). Id не меняется — сохранения. */
     public static final ResourceLocation FITNESS = id("fitness");
+    /** Химия: реактивы, смеси, анализы (0.17.1; сам не растёт, уровень ставит ГМ). */
+    public static final ResourceLocation CHEMISTRY = id("chemistry");
+    /** Механика: двигатели, механизмы, ремонт техники (0.17.1; уровень ставит ГМ). */
+    public static final ResourceLocation MECHANICS = id("mechanics");
+    /** Электроника: схемы, приборы, компьютеры и их взлом (0.17.1; уровень ставит ГМ). */
+    public static final ResourceLocation ELECTRONICS = id("electronics");
+    /** Шитьё: одежда и снаряжение из ткани и кожи (0.17.1; уровень ставит ГМ). */
+    public static final ResourceLocation TAILORING = id("tailoring");
+    /** Оружейник: ремонт, сборка и переделка оружия (0.17.1; уровень ставит ГМ). */
+    public static final ResourceLocation GUNSMITH = id("gunsmith");
     /** Все навыки семейства по порядку (подсказки команд, окна). */
     public static final List<ResourceLocation> SKILLS = List.of(MEDICINE, COOKING, SHORT_ARMS, LONG_ARMS, HEAVY_ARMS,
-            EXPLOSIVES, MELEE, STRENGTH, FITNESS);
+            EXPLOSIVES, MELEE, STRENGTH, FITNESS, CHEMISTRY, MECHANICS, ELECTRONICS, TAILORING, GUNSMITH);
 
     // ------------------------------------------------------------------ черты тела и характера
     /** Крепкий: тяжелее ранить, дольше держится. */
