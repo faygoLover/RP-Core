@@ -1,10 +1,10 @@
 # RP Core — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.17.1-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.17.2-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 118 файлов, 11994 строк Java.
+Всего: 118 файлов, 11999 строк Java.
 
 ## 1. Пакеты
 
@@ -12,7 +12,7 @@
 |---|---:|---:|
 | `faygolover.rpcore` | 2 | 209 |
 | `faygolover.rpcore.access` | 2 | 151 |
-| `faygolover.rpcore.api` | 22 | 2612 |
+| `faygolover.rpcore.api` | 22 | 2617 |
 | `faygolover.rpcore.api.config` | 1 | 352 |
 | `faygolover.rpcore.api.data` | 3 | 461 |
 | `faygolover.rpcore.api.event` | 19 | 700 |
@@ -59,7 +59,7 @@
 - `Photos`, 39 — Фото игроков — сервер (медкарта RP Medicine, аватарки RP PDA).
 - `Pictures`, 48 — Картинки по ключу — сервер (свои аватарки RP PDA, в том числе у NPC).
 - `RpCoreAPI`, 856 — Точка встречи модов семейства RP.
-- `RpIds`, 262 — Общие названия навыков и черт.
+- `RpIds`, 267 — Общие названия навыков и черт.
 - `SleepProvider` (interface), 17 — Мод, который ведёт сон (RP Needs).
 - `StainProvider` (interface), 16 — Розетка «оставить пятно»: кровь, рвота и прочее на полу.
 - `StaminaProvider` (interface), 66 — Мод выносливости (RP Stamina).
