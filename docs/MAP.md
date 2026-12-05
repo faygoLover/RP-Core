@@ -66,6 +66,7 @@ Needs восстанавливает сон.
 | `api.data` | данные игрока, списки из датапака | `PlayerStore`, `PersistentTag`, `Matcher` |
 | `api.config` | привязка настроек | `SettingsBinder` |
 | `api.event` | события семейства | по имени события |
+| `api.client` | клиентские розетки: вкладки окна перков других модов (0.17.3) | `PerkWindowTabs` |
 | `data` | внутренняя часть данных игрока | `PlayerStores` |
 | `time` | время RP | `RpTime`; команда — `command/TimeCommand` |
 | `pose` | позы `/sit`, `/lay`, сон `/sleep` | `Postures` |

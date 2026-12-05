@@ -1,10 +1,10 @@
 # RP Core — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.17.2-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.17.3-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 118 файлов, 11999 строк Java.
+Всего: 119 файлов, 12071 строк Java.
 
 ## 1. Пакеты
 
@@ -13,6 +13,7 @@
 | `faygolover.rpcore` | 2 | 209 |
 | `faygolover.rpcore.access` | 2 | 151 |
 | `faygolover.rpcore.api` | 22 | 2617 |
+| `faygolover.rpcore.api.client` | 1 | 72 |
 | `faygolover.rpcore.api.config` | 1 | 352 |
 | `faygolover.rpcore.api.data` | 3 | 461 |
 | `faygolover.rpcore.api.event` | 19 | 700 |
@@ -66,6 +67,9 @@
 - `StatusLines`, 68 — Строки состояния от модов семейства для мода тела (RP Medicine): что чувствует сам игрок, что видно при осмотре другим и что видит ГМ сканером и в панели.
 - `TraitProvider` (interface), 94 — Источник навыков и черт игрока.
 - `Worn`, 179 — Надетое в слотах Curios: один способ на всё семейство спросить «что надето».
+
+### `faygolover.rpcore.api.client`
+- `PerkWindowTabs`, 72 — Розетка «внешняя вкладка окна перков» (клиент).
 
 ### `faygolover.rpcore.api.config`
 - `SettingsBinder`, 352 — Привязка полей класса настроек к конфигу Forge: одно поле — один ключ в toml.
@@ -197,7 +201,7 @@
 ### `faygolover.rpcore.time`
 - `RpTime`, 88 — Время RP (/rptime, итоговый дизайн Medicine §6.2).
 
-Классов без описания: 0 из 118.
+Классов без описания: 0 из 119.
 
 ## 3. Подписки на события
 
