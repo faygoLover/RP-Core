@@ -220,4 +220,12 @@ public interface BodyProvider {
     default double stressResist(Player player) {
         return 0;
     }
+
+    /**
+     * Вспышка боли без раны: {@code pain} 0–100 (60 — сильная), спадает за {@code seconds}. Для того, что болит, но
+     * следов на теле не оставляет (фантомные руки RP Paranormal). true — мод тела это ведёт. @since 0.17.4
+     */
+    default boolean painSpike(Player player, double pain, double seconds) {
+        return false;
+    }
 }

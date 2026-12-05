@@ -17,4 +17,12 @@ public interface MindProvider {
 
     /** Разовый удар по рассудку: минус {@code amount} единиц (шкала 0–100). */
     void sanityHit(ServerPlayer player, double amount);
+
+    /**
+     * Показать игроку мысль (ключ перевода) так же, как свои мысли мода психики — внутренним голосом посреди экрана.
+     * {@code loud} — громкая, тревожная. true — показано; иначе вызывающий показывает сам. @since 0.17.4
+     */
+    default boolean thought(ServerPlayer player, String key, boolean loud) {
+        return false;
+    }
 }

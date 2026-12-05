@@ -84,6 +84,18 @@ public final class RpCoreAPI {
         return b != null && b.unconscious(player);
     }
 
+    /** Вспышка боли без раны (мод тела); false — мода тела нет или он не умеет. Сервер. @since 0.17.4 */
+    public static boolean painSpike(Player player, double pain, double seconds) {
+        BodyProvider b = body;
+        return b != null && pain > 0 && b.painSpike(player, pain, seconds);
+    }
+
+    /** Ощущение текстом над панелью, как свои у мода тела; false — мода тела нет, покажи сам. Сервер. @since 0.17.4 */
+    public static boolean sensation(Player player, String key) {
+        BodyProvider b = body;
+        return b != null && b.sensation(player, key);
+    }
+
     /** Руки работают (по моду тела; без него — всегда). КПК, еда, готовка, тренировки. @since 0.14.0 */
     public static boolean handsFree(Player player) {
         BodyProvider b = body;
@@ -534,6 +546,15 @@ public final class RpCoreAPI {
         if (m == null) return false;
         if (amount > 0) m.stressImpulse(player, amount);
         return true;
+    }
+
+    /**
+     * Мысль игроку внутренним голосом мода психики (ключ перевода); false — мода психики нет или он не умеет, покажи
+     * сам. Сервер. @since 0.17.4
+     */
+    public static boolean thought(net.minecraft.server.level.ServerPlayer player, String key, boolean loud) {
+        MindProvider m = mind;
+        return m != null && m.thought(player, key, loud);
     }
 
     /** Разовый удар по рассудку: минус {@code amount} (шкала 0–100). false — мода психики нет. Сервер. @since 0.15.0 */

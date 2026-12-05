@@ -1,5 +1,12 @@
 # RP Core — что менялось
 
+## 0.17.4 (05.12.2026) — боль без раны и чужие мысли
+
+Только добавления. `BodyProvider.painSpike` и обёртка `RpCoreAPI.painSpike` — вспышка боли без раны (реализует
+RP Medicine). `MindProvider.thought` и `RpCoreAPI.thought` — мысль внутренним голосом мода психики (реализует
+RP Psyche). Обёртка `RpCoreAPI.sensation` для `BodyProvider.sensation`. Первый потребитель — RP Paranormal (вызов
+«Дланей» поначалу болит и пугает).
+
 ## 0.17.3 (05.12.2026) — внешняя вкладка окна перков
 
 Только добавление. `api.client.PerkWindowTabs` (клиент): мод регистрирует вкладку (подпись, когда видна, экран),
