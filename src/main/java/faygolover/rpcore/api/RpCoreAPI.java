@@ -90,6 +90,30 @@ public final class RpCoreAPI {
         return b != null && pain > 0 && b.painSpike(player, pain, seconds);
     }
 
+    /** Доля потерянной крови 0…1 (мод тела); NaN — мода тела нет или кровь он не ведёт. Сервер. @since 0.17.7 */
+    public static double bloodLoss(Player player) {
+        BodyProvider b = body;
+        return b == null ? Double.NaN : b.bloodLoss(player);
+    }
+
+    /** Списать кровь, мл (мод тела); false — не списано или мода тела нет. Сервер. @since 0.17.7 */
+    public static boolean drawBlood(Player player, double ml) {
+        BodyProvider b = body;
+        return b != null && ml > 0 && b.drawBlood(player, ml);
+    }
+
+    /** Вернуть кровь, мл, не больше нормы (мод тела); false — мода тела нет. Сервер. @since 0.17.7 */
+    public static boolean returnBlood(Player player, double ml) {
+        BodyProvider b = body;
+        return b != null && ml > 0 && b.returnBlood(player, ml);
+    }
+
+    /** Остановить внешнее кровотечение на срок, раны не заживают (мод тела). Сервер. @since 0.17.7 */
+    public static boolean stanchBleeding(Player player, int seconds) {
+        BodyProvider b = body;
+        return b != null && seconds > 0 && b.stanchBleeding(player, seconds);
+    }
+
     /** Ощущение текстом над панелью, как свои у мода тела; false — мода тела нет, покажи сам. Сервер. @since 0.17.4 */
     public static boolean sensation(Player player, String key) {
         BodyProvider b = body;

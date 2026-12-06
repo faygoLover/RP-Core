@@ -1,10 +1,10 @@
 # RP Core — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.17.6-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.17.7-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 119 файлов, 12136 строк Java.
+Всего: 119 файлов, 12188 строк Java.
 
 ## 1. Пакеты
 
@@ -12,7 +12,7 @@
 |---|---:|---:|
 | `faygolover.rpcore` | 2 | 209 |
 | `faygolover.rpcore.access` | 2 | 151 |
-| `faygolover.rpcore.api` | 22 | 2655 |
+| `faygolover.rpcore.api` | 22 | 2707 |
 | `faygolover.rpcore.api.client` | 1 | 99 |
 | `faygolover.rpcore.api.config` | 1 | 352 |
 | `faygolover.rpcore.api.data` | 3 | 461 |
@@ -47,7 +47,7 @@
 ### `faygolover.rpcore.api`
 - `BodyNorms`, 125 — Общие формулы тела, чтобы все моды семейства считали одинаково (дизайн — RP Stamina Sports, docs/06 п.
 - `BodyProfile` (record), 75 — Анкета тела: пол, возраст, рост.
-- `BodyProvider` (interface), 232 — Мод, который ведёт тело игрока (сейчас — RP Medicine).
+- `BodyProvider` (interface), 260 — Мод, который ведёт тело игрока (сейчас — RP Medicine).
 - `BodyRulesProvider` (interface), 22 — Правила тела игрока: чего с ним не случается и во сколько раз он живучее (RP Boss — пресет босса).
 - `Consumables`, 163 — Общая база того, что пьют, едят и курят (датапак rpcore/consumables): вода, кофеин, алкоголь, никотин.
 - `DraggableBody` (interface), 20 — Сущность-тело, которое мод тела может волочь, как своё тело вышедшего игрока (RP Boss — труп).
@@ -59,7 +59,7 @@
 - `NutritionProvider` (interface), 106 — Мод питания (RP Culinary): сытость в калориях, вода, нутриенты, вес и жир.
 - `Photos`, 39 — Фото игроков — сервер (медкарта RP Medicine, аватарки RP PDA).
 - `Pictures`, 48 — Картинки по ключу — сервер (свои аватарки RP PDA, в том числе у NPC).
-- `RpCoreAPI`, 877 — Точка встречи модов семейства RP.
+- `RpCoreAPI`, 901 — Точка встречи модов семейства RP.
 - `RpIds`, 268 — Общие названия навыков и черт.
 - `SleepProvider` (interface), 17 — Мод, который ведёт сон (RP Needs).
 - `StainProvider` (interface), 16 — Розетка «оставить пятно»: кровь, рвота и прочее на полу.

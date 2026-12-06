@@ -228,4 +228,32 @@ public interface BodyProvider {
     default boolean painSpike(Player player, double pain, double seconds) {
         return false;
     }
+
+    /**
+     * Доля потерянной крови 0…1 ({@code 1 − объём / норма}); NaN — крови мод тела не ведёт. Сервер. @since 0.17.7
+     */
+    default double bloodLoss(Player player) {
+        return Double.NaN;
+    }
+
+    /**
+     * Списать {@code ml} мл крови из сосудов (как кровопотеря: бледность, восстановление как всегда). true —
+     * списано. Сервер. @since 0.17.7
+     */
+    default boolean drawBlood(Player player, double ml) {
+        return false;
+    }
+
+    /** Вернуть {@code ml} мл крови, не больше нормы. true — мод тела это ведёт. Сервер. @since 0.17.7 */
+    default boolean returnBlood(Player player, double ml) {
+        return false;
+    }
+
+    /**
+     * Остановить внешнее кровотечение на {@code seconds} секунд: раны не заживают, внутреннее не трогается. true —
+     * мод тела это ведёт. Сервер. @since 0.17.7
+     */
+    default boolean stanchBleeding(Player player, int seconds) {
+        return false;
+    }
 }

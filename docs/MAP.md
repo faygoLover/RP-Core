@@ -38,6 +38,8 @@ RP Core — связующая библиотека семейства RP-мод
 **Розетки 0.17 (запросы 4 и 7 от 26.11).** Правила тела `BodyRulesProvider` — поставщиков несколько (RP Boss),
 читает мод тела: `RpCoreAPI.bodyForbids(p, id)` (ИЛИ, id — `RpIds.BODY_RULES`), `bodyToughness(p)` (произведение).
 У `BodyProvider` — `snapshot`/`restore` (снимок медсостояния) и `stressResist` (стимуляторы, читает психика).
+Кровь (0.17.7, Гемокинез RP Paranormal): `bloodLoss` (доля 0…1, NaN — крови нет), `drawBlood`, `returnBlood` (мл),
+`stanchBleeding` (внешнее кровотечение на срок); обёртки в `RpCoreAPI`, реализация — RP Medicine `CoreBody`.
 Событие `RpDeathEvent` (отменяемое) шлёт мод тела перед клинической смертью и смертью. `DraggableBody` — чужая
 сущность-тело, которую мод тела волочёт. Пятна на полу: `StainProvider` (RP Pollution), `RpCoreAPI.stain` — без
 поставщика false, виды `RpIds.STAIN_*`.
