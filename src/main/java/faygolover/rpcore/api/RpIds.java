@@ -41,15 +41,16 @@ public final class RpIds {
     public static final ResourceLocation ELECTRONICS = id("electronics");
     /** Шитьё: одежда и снаряжение из ткани и кожи (0.17.1; уровень ставит ГМ). */
     public static final ResourceLocation TAILORING = id("tailoring");
-    /** Оружейник: ремонт, сборка и переделка оружия (0.17.1; уровень ставит ГМ). */
-    public static final ResourceLocation GUNSMITH = id("gunsmith");
+    /** Механика: механизмы, двигатели, ремонт техники (0.17.5 вместо «Оружейника»; уровень ставит ГМ). */
+    public static final ResourceLocation MECHANICS = id("mechanics");
     /** Наука: научный метод, лаборатория, опыты и отчёты, выучка научного сотрудника (0.17.2; уровень ставит ГМ). */
     public static final ResourceLocation SCIENCE = id("science");
-    /** Парафизика: аномалии, паранормальные предметы и явления (0.17.2; уровень ставит ГМ). */
+    /** Парасила (id прежний, «Парафизика» до 0.17.5): сила паранормального дара, готовность иметь дело с
+     *  параестественными предметами. Уровень ставит ГМ. */
     public static final ResourceLocation PARAPHYSICS = id("paraphysics");
     /** Все навыки семейства по порядку (подсказки команд, окна). */
     public static final List<ResourceLocation> SKILLS = List.of(MEDICINE, COOKING, SHORT_ARMS, LONG_ARMS, HEAVY_ARMS,
-            EXPLOSIVES, MELEE, STRENGTH, FITNESS, CHEMISTRY, PHYSICS, ELECTRONICS, TAILORING, GUNSMITH,
+            EXPLOSIVES, MELEE, STRENGTH, FITNESS, CHEMISTRY, PHYSICS, ELECTRONICS, TAILORING, MECHANICS,
             SCIENCE, PARAPHYSICS);
 
     // ------------------------------------------------------------------ черты тела и характера
