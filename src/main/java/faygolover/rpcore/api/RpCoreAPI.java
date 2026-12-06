@@ -183,6 +183,13 @@ public final class RpCoreAPI {
         return p != null && p.stain(level, x, y, z, kind, amount, radius);
     }
 
+    /** Есть ли на полу у точки (в {@code radius} блоках) пятно вида {@code kind}; поставщика нет — false. Сервер. @since 0.17.8 */
+    public static boolean stained(net.minecraft.server.level.ServerLevel level, double x, double y, double z,
+                                  String kind, double radius) {
+        StainProvider p = stains;
+        return p != null && p.stained(level, x, y, z, kind, radius);
+    }
+
     // ------------------------------------------------------------------ питание
 
     private static volatile NutritionProvider nutrition;

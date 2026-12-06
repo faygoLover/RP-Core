@@ -1,10 +1,10 @@
 # RP Core — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.17.7-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.17.8-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 119 файлов, 12188 строк Java.
+Всего: 119 файлов, 12203 строк Java.
 
 ## 1. Пакеты
 
@@ -12,7 +12,7 @@
 |---|---:|---:|
 | `faygolover.rpcore` | 2 | 209 |
 | `faygolover.rpcore.access` | 2 | 151 |
-| `faygolover.rpcore.api` | 22 | 2707 |
+| `faygolover.rpcore.api` | 22 | 2722 |
 | `faygolover.rpcore.api.client` | 1 | 99 |
 | `faygolover.rpcore.api.config` | 1 | 352 |
 | `faygolover.rpcore.api.data` | 3 | 461 |
@@ -59,10 +59,10 @@
 - `NutritionProvider` (interface), 106 — Мод питания (RP Culinary): сытость в калориях, вода, нутриенты, вес и жир.
 - `Photos`, 39 — Фото игроков — сервер (медкарта RP Medicine, аватарки RP PDA).
 - `Pictures`, 48 — Картинки по ключу — сервер (свои аватарки RP PDA, в том числе у NPC).
-- `RpCoreAPI`, 901 — Точка встречи модов семейства RP.
+- `RpCoreAPI`, 908 — Точка встречи модов семейства RP.
 - `RpIds`, 268 — Общие названия навыков и черт.
 - `SleepProvider` (interface), 17 — Мод, который ведёт сон (RP Needs).
-- `StainProvider` (interface), 16 — Розетка «оставить пятно»: кровь, рвота и прочее на полу.
+- `StainProvider` (interface), 24 — Розетка «оставить пятно»: кровь, рвота и прочее на полу.
 - `StaminaProvider` (interface), 66 — Мод выносливости (RP Stamina).
 - `StatusLines`, 68 — Строки состояния от модов семейства для мода тела (RP Medicine): что чувствует сам игрок, что видно при осмотре другим и что видит ГМ сканером и в панели.
 - `TraitProvider` (interface), 94 — Источник навыков и черт игрока.

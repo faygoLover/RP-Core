@@ -42,7 +42,7 @@ RP Core — связующая библиотека семейства RP-мод
 `stanchBleeding` (внешнее кровотечение на срок); обёртки в `RpCoreAPI`, реализация — RP Medicine `CoreBody`.
 Событие `RpDeathEvent` (отменяемое) шлёт мод тела перед клинической смертью и смертью. `DraggableBody` — чужая
 сущность-тело, которую мод тела волочёт. Пятна на полу: `StainProvider` (RP Pollution), `RpCoreAPI.stain` — без
-поставщика false, виды `RpIds.STAIN_*`.
+поставщика false, виды `RpIds.STAIN_*`; есть ли пятно у точки — `RpCoreAPI.stained` (0.17.8).
 
 **Событие.** мод-источник шлёт событие Core в шину Forge (`MinecraftForge.EVENT_BUS.post`) → слушают все, кому
 надо. Пример: `/rptime sleep` → `TimeCommand` → `RpTimeSkipEvent` → Medicine заживляет раны, Culinary тратит еду,

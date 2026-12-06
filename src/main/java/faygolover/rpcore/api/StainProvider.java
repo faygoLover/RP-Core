@@ -12,4 +12,12 @@ import net.minecraft.server.level.ServerLevel;
 public interface StainProvider {
     /** {@code amount} — сила 0–1, {@code radius} — радиус в блоках. Пятно легло — true. */
     boolean stain(ServerLevel level, double x, double y, double z, String kind, float amount, float radius);
+
+    /**
+     * Есть ли на полу у точки пятно вида {@code kind}, хоть краем ближе {@code radius} блоков (следы ног не считаются).
+     * Не умеет — false. @since 0.17.8
+     */
+    default boolean stained(ServerLevel level, double x, double y, double z, String kind, double radius) {
+        return false;
+    }
 }
