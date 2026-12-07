@@ -256,4 +256,14 @@ public interface BodyProvider {
     default boolean stanchBleeding(Player player, int seconds) {
         return false;
     }
+
+    /**
+     * Снимок тела в момент смерти для трупа ({@link ExaminableBody}): раны, органы, причина и время смерти. Сам игрок
+     * не меняется. {@code source} — что убило, если известно. null — не умею. Сервер. @since 0.17.9
+     */
+    @org.jetbrains.annotations.Nullable
+    default net.minecraft.nbt.CompoundTag corpseSnapshot(net.minecraft.server.level.ServerPlayer player,
+                                                         @org.jetbrains.annotations.Nullable net.minecraft.world.damagesource.DamageSource source) {
+        return null;
+    }
 }

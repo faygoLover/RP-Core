@@ -1,10 +1,10 @@
 # RP Core — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.17.8-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.17.9-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 119 файлов, 12203 строк Java.
+Всего: 120 файлов, 12240 строк Java.
 
 ## 1. Пакеты
 
@@ -12,7 +12,7 @@
 |---|---:|---:|
 | `faygolover.rpcore` | 2 | 209 |
 | `faygolover.rpcore.access` | 2 | 151 |
-| `faygolover.rpcore.api` | 22 | 2722 |
+| `faygolover.rpcore.api` | 23 | 2759 |
 | `faygolover.rpcore.api.client` | 1 | 99 |
 | `faygolover.rpcore.api.config` | 1 | 352 |
 | `faygolover.rpcore.api.data` | 3 | 461 |
@@ -47,10 +47,11 @@
 ### `faygolover.rpcore.api`
 - `BodyNorms`, 125 — Общие формулы тела, чтобы все моды семейства считали одинаково (дизайн — RP Stamina Sports, docs/06 п.
 - `BodyProfile` (record), 75 — Анкета тела: пол, возраст, рост.
-- `BodyProvider` (interface), 260 — Мод, который ведёт тело игрока (сейчас — RP Medicine).
+- `BodyProvider` (interface), 270 — Мод, который ведёт тело игрока (сейчас — RP Medicine).
 - `BodyRulesProvider` (interface), 22 — Правила тела игрока: чего с ним не случается и во сколько раз он живучее (RP Boss — пресет босса).
 - `Consumables`, 163 — Общая база того, что пьют, едят и курят (датапак rpcore/consumables): вода, кофеин, алкоголь, никотин.
 - `DraggableBody` (interface), 20 — Сущность-тело, которое мод тела может волочь, как своё тело вышедшего игрока (RP Boss — труп).
+- `ExaminableBody` (interface), 27 — Сущность-труп чужого мода, которую мод тела может осмотреть, как своё тело (RP Boss).
 - `FoodTaste` (record), 68 — Вкусы персонажа (часть анкеты): любимое и нелюбимое — вид еды («из чего») или способ («как приготовлено»).
 - `InventoryModifier` (interface), 42 — Источник поправок к инвентарю: особенности (RP Perks), тело (RP Medicine) и т.п.
 - `InventoryProvider` (interface), 82 — Мод ограничения инвентаря (RP Inventory).
@@ -201,7 +202,7 @@
 ### `faygolover.rpcore.time`
 - `RpTime`, 88 — Время RP (/rptime, итоговый дизайн Medicine §6.2).
 
-Классов без описания: 0 из 119.
+Классов без описания: 0 из 120.
 
 ## 3. Подписки на события
 
