@@ -1,10 +1,10 @@
 # RP Core — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.17.9-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.17.10-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 120 файлов, 12240 строк Java.
+Всего: 121 файлов, 12279 строк Java.
 
 ## 1. Пакеты
 
@@ -12,7 +12,7 @@
 |---|---:|---:|
 | `faygolover.rpcore` | 2 | 209 |
 | `faygolover.rpcore.access` | 2 | 151 |
-| `faygolover.rpcore.api` | 23 | 2759 |
+| `faygolover.rpcore.api` | 24 | 2780 |
 | `faygolover.rpcore.api.client` | 1 | 99 |
 | `faygolover.rpcore.api.config` | 1 | 352 |
 | `faygolover.rpcore.api.data` | 3 | 461 |
@@ -21,7 +21,7 @@
 | `faygolover.rpcore.client.access` | 2 | 216 |
 | `faygolover.rpcore.client.effect` | 6 | 448 |
 | `faygolover.rpcore.client.gm` | 5 | 551 |
-| `faygolover.rpcore.client.hud` | 6 | 493 |
+| `faygolover.rpcore.client.hud` | 6 | 511 |
 | `faygolover.rpcore.client.photo` | 3 | 289 |
 | `faygolover.rpcore.command` | 3 | 617 |
 | `faygolover.rpcore.data` | 1 | 202 |
@@ -45,6 +45,7 @@
 - `RpAccess`, 100 — Замок семейства RP (Core 0.6.0, только локальная сборка).
 
 ### `faygolover.rpcore.api`
+- `BaggableBody` (interface), 21 — Сущность-труп, которую можно подобрать пустой в мешок для трупов (RP Medicine) и выложить обратно на землю.
 - `BodyNorms`, 125 — Общие формулы тела, чтобы все моды семейства считали одинаково (дизайн — RP Stamina Sports, docs/06 п.
 - `BodyProfile` (record), 75 — Анкета тела: пол, возраст, рост.
 - `BodyProvider` (interface), 270 — Мод, который ведёт тело игрока (сейчас — RP Medicine).
@@ -129,10 +130,10 @@
 
 ### `faygolover.rpcore.client.hud`
 - `Anchor` (enum), 28 — Якорь элемента HUD: угол или середина экрана, от которой отсчитывается смещение.
-- `HudEditorScreen`, 161 — Один редактор HUD для всех модов семейства (раньше у RP Stamina и RP Medicine были свои копии): перетаскивание мышью, колесо — масштаб (с Shift — на 1 пиксель экрана), ПКМ — скрыть или показать, Shift+ПКМ — скрыть или показать тол…
-- `HudElement` (interface), 55 — Элемент общего HUD.
+- `HudEditorScreen`, 168 — Один редактор HUD для всех модов семейства (раньше у RP Stamina и RP Medicine были свои копии): перетаскивание мышью, колесо — масштаб (с Shift — на 1 пиксель экрана), ПКМ — скрыть или показать, Shift+ПКМ — скрыть или показать тол…
+- `HudElement` (interface), 65 — Элемент общего HUD.
 - `HudLayout`, 125 — Раскладка HUD игрока: config/rpcore-hud.json.
-- `HudRegistry`, 46 — Все элементы HUD семейства RP.
+- `HudRegistry`, 47 — Все элементы HUD семейства RP.
 - `VanillaArmor`, 78 — Ванильные единицы брони (02.11, Алекс): у нас броня по зонам, поэтому полоска скрыта по умолчанию.
 
 ### `faygolover.rpcore.client.photo`
@@ -202,7 +203,7 @@
 ### `faygolover.rpcore.time`
 - `RpTime`, 88 — Время RP (/rptime, итоговый дизайн Medicine §6.2).
 
-Классов без описания: 0 из 120.
+Классов без описания: 0 из 121.
 
 ## 3. Подписки на события
 

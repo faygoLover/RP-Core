@@ -31,6 +31,7 @@ public final class HudRegistry {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.screen instanceof HudEditorScreen) return;
         for (HudElement e : ELEMENTS) {
+            if (!e.available()) continue;
             HudLayout.Entry c = HudLayout.get(e);
             if (!c.visible) continue;
             int[] r = HudLayout.rect(e, sw, sh);
