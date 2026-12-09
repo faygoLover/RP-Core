@@ -266,4 +266,37 @@ public interface BodyProvider {
                                                          @org.jetbrains.annotations.Nullable net.minecraft.world.damagesource.DamageSource source) {
         return null;
     }
+
+    /**
+     * Строить ли для этой сущности 11-боксовый анатомический скелет ({@link faygolover.rpcore.api.hitbox.RpHitboxes}).
+     * По умолчанию — для всех игроков; мод тела включает его также для тел вышедших игроков, трупов и человекоподобных NPC.
+     * @since 0.17.11
+     */
+    default boolean skeletonHandles(net.minecraft.world.entity.LivingEntity entity) {
+        return entity instanceof Player;
+    }
+
+    /**
+     * Битовая маска присутствующих коробок скелета ({@link faygolover.rpcore.api.hitbox.SkeletonBox#bit()}).
+     * Отнятая конечность без протеза выключается из маски и пропускает пули. @since 0.17.11
+     */
+    default int skeletonActiveBoxes(net.minecraft.world.entity.LivingEntity entity) {
+        return faygolover.rpcore.api.hitbox.SkeletonBox.ALL_MASK;
+    }
+
+    /**
+     * Если сущность лежит на спине (нокдаун, обморок, койка, каталка, тело вышедшего игрока, труп) или подвешена,
+     * возвращает её серверный разворот и смещение; иначе {@code null}. @since 0.17.11
+     */
+    @org.jetbrains.annotations.Nullable
+    default faygolover.rpcore.api.hitbox.LyingPose skeletonLyingPose(net.minecraft.world.entity.LivingEntity entity) {
+        return null;
+    }
+
+    /**
+     * Хват оружия для серверной позы рук: 0 — обычно, 1 — держит оружие двумя руками, 2 — прицеливается. @since 0.17.11
+     */
+    default int skeletonWeaponStance(net.minecraft.world.entity.LivingEntity entity) {
+        return 0;
+    }
 }

@@ -87,6 +87,10 @@ public class RpCore {
         bus.addListener(faygolover.rpcore.effect.EffectSync::onJoin);
         bus.addListener(faygolover.rpcore.effect.EffectSync::onStartTracking);
         bus.addListener(faygolover.rpcore.effect.EffectSync::onServerTick);
+        // Анатомический скелет 11 коробок: история поз за секунду под пинг стрелка (0.17.11).
+        bus.addListener(faygolover.rpcore.hitbox.SkeletonHistory::onServerTick);
+        bus.addListener(faygolover.rpcore.hitbox.SkeletonHistory::onLogout);
+        bus.addListener(faygolover.rpcore.hitbox.SkeletonHistory::onServerStopped);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> faygolover.rpcore.client.CoreClient.init(modBus));
     }
 

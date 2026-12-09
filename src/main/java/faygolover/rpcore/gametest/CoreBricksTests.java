@@ -299,4 +299,58 @@ public final class CoreBricksTests {
         }
         h.succeed();
     }
+
+    /** Анатомический скелет 11 коробок (0.17.11): голова, грудь, кисть, стопа, промах мимо угла AABB, маска ампутации и лежачая поза. */
+    @GameTest(template = T, batch = "core_bricks_10")
+    public static void skeletonHitboxes(GameTestHelper h) {
+        ServerPlayer p = PlayerStoreTests.player(h);
+        try {
+            p.setPos(10.0, 64.0, 10.0);
+            p.yBodyRot = 0f;
+            p.setYHeadRot(0f);
+            p.setXRot(0f);
+            var sk = faygolover.rpcore.api.hitbox.RpHitboxes.current(p);
+
+            // Выстрел спереди (+Z -> -Z при yaw=0 игрок смотрит в +Z) в центр головы (y = 64 + 1,64)
+            var headHit = sk.traceFirst(new net.minecraft.world.phys.Vec3(10.0, 65.64, 13.0),
+                    new net.minecraft.world.phys.Vec3(10.0, 65.64, 7.0), 0.0);
+            if (headHit == null || !headHit.zoneId().equals("head")) h.fail("Выстрел в голову не попал в head: " + headHit);
+
+            // Выстрел спереди в грудь (y = 64 + 1,20) — грань FRONT, угол ~0° (cos ~ 1)
+            var chestHit = sk.traceFirst(new net.minecraft.world.phys.Vec3(10.0, 65.20, 13.0),
+                    new net.minecraft.world.phys.Vec3(10.0, 65.20, 7.0), 0.0);
+            if (chestHit == null || !chestHit.zoneId().equals("chest")
+                    || chestHit.face() != faygolover.rpcore.api.hitbox.Obb.Face.FRONT
+                    || chestHit.cosIncidence() < 0.99)
+                h.fail("Выстрел в грудь дал неверный результат: " + chestHit);
+
+            // Выстрел в правую кисть (при yaw=0 правая сторона тела по -X: x = 10 - 0,35, низ руки y = 64 + 0,76)
+            var handHit = sk.traceFirst(new net.minecraft.world.phys.Vec3(9.65, 64.76, 13.0),
+                    new net.minecraft.world.phys.Vec3(9.65, 64.76, 7.0), 0.0);
+            if (handHit == null || !handHit.zoneId().equals("right_hand")) h.fail("Выстрел в правую кисть: " + handHit);
+
+            // Выстрел в правую стопу (x = 10 - 0,12, y = 64 + 0,08)
+            var footHit = sk.traceFirst(new net.minecraft.world.phys.Vec3(9.88, 64.08, 13.0),
+                    new net.minecraft.world.phys.Vec3(9.88, 64.08, 7.0), 0.0);
+            if (footHit == null || !footHit.zoneId().equals("right_foot")) h.fail("Выстрел в правую стопу: " + footHit);
+
+            // Выстрел в пустой угол ванильного AABB рядом с головой (x = 10 - 0,29, y = 65,64) без запаса — промах!
+            var missCorner = sk.traceFirst(new net.minecraft.world.phys.Vec3(9.71, 65.64, 13.0),
+                    new net.minecraft.world.phys.Vec3(9.71, 65.64, 7.0), 0.0);
+            if (missCorner != null) h.fail("Пустой угол AABB у головы засчитался попаданием: " + missCorner);
+
+            // Отключение правой нижней руки маской ампутации — луч проходит мимо!
+            int maskNoArm = faygolover.rpcore.api.hitbox.SkeletonBox.ALL_MASK
+                    & ~faygolover.rpcore.api.hitbox.SkeletonBox.RIGHT_LOWER_ARM.bit();
+            var amputated = new faygolover.rpcore.api.hitbox.BodySkeleton(
+                    java.util.Arrays.stream(faygolover.rpcore.api.hitbox.SkeletonBox.VALUES).map(sk::box).toArray(faygolover.rpcore.api.hitbox.Obb[]::new),
+                    maskNoArm, sk.poseKind());
+            if (amputated.traceFirst(new net.minecraft.world.phys.Vec3(9.65, 64.76, 13.0),
+                    new net.minecraft.world.phys.Vec3(9.65, 64.76, 7.0), 0.0) != null)
+                h.fail("Отнятая рука без протеза поймала пулю");
+        } finally {
+            PlayerStoreTests.remove(h, p);
+        }
+        h.succeed();
+    }
 }

@@ -1,5 +1,13 @@
 # RP Core — что менялось
 
+## 0.17.11 (09.12.2026) — анатомический скелет 11 коробок и история поз
+
+Только добавления. Пакет `api.hitbox` (`RpHitboxes`, `BodySkeleton`, `SkeletonBox`, `Obb`, `BoxHit`, `PoseKind`,
+`LyingPose`) и внутренняя часть `hitbox` (`SkeletonPoses`, `SkeletonHistory`, `EmotePoseReader`): 11 ориентированных
+коробок тела (сгибы в локтях, коленях и пояснице, позы стоя/присед/сидя/ползком/с оружием/лёжа на спине/эмоции
+Emotecraft через `ServerEmoteAPI`, секундный буфер истории под пинг стрелка). В `BodyProvider` — методы по умолчанию
+`skeletonHandles`, `skeletonActiveBoxes`, `skeletonLyingPose`, `skeletonWeaponStance`. Тест `CoreBricksTests.skeletonHitboxes`.
+
 ## 0.17.9 (07.12.2026) — осмотр чужого трупа
 
 Только добавления. `api.ExaminableBody` — труп чужого мода, который мод тела осматривает как своё тело, и
