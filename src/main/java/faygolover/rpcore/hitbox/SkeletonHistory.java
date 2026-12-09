@@ -4,17 +4,19 @@ import faygolover.rpcore.api.BodyProvider;
 import faygolover.rpcore.api.RpCoreAPI;
 import faygolover.rpcore.api.hitbox.BodySkeleton;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -82,11 +84,13 @@ public final class SkeletonHistory {
     }
 
     private static final Map<Integer, Ring> RINGS = new ConcurrentHashMap<>();
+    /** Тела и прочие не-игроки со скелетом, которые сейчас в мире: чтобы не перебирать всех сущностей каждый тик. */
+    private static final Set<LivingEntity> BODIES = ConcurrentHashMap.newKeySet();
 
     public static boolean handles(LivingEntity entity) {
         BodyProvider bp = RpCoreAPI.body();
         if (bp != null) return bp.skeletonHandles(entity);
-        return entity instanceof net.minecraft.world.entity.player.Player;
+        return entity instanceof Player;
     }
 
     public static BodySkeleton current(LivingEntity entity) {
@@ -119,15 +123,8 @@ public final class SkeletonHistory {
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
             if (!sp.isSpectator() && sp.isAlive()) record(sp, nowMs);
         }
-        BodyProvider bp = RpCoreAPI.body();
-        if (bp != null) {
-            for (ServerLevel level : server.getAllLevels()) {
-                for (Entity ent : level.getAllEntities()) {
-                    if (ent instanceof LivingEntity le && !(le instanceof ServerPlayer) && le.isAlive() && bp.skeletonHandles(le)) {
-                        record(le, nowMs);
-                    }
-                }
-            }
+        for (LivingEntity body : BODIES) {
+            if (body.isAlive()) record(body, nowMs);
         }
         if (server.getTickCount() % 40 == 0 && !RINGS.isEmpty()) {
             Iterator<Map.Entry<Integer, Ring>> it = RINGS.entrySet().iterator();
@@ -141,11 +138,21 @@ public final class SkeletonHistory {
         RINGS.computeIfAbsent(entity.getId(), k -> new Ring()).push(SkeletonPoses.capture(entity, nowMs));
     }
 
+    public static void onJoin(EntityJoinLevelEvent e) {
+        if (e.getLevel().isClientSide || !(e.getEntity() instanceof LivingEntity le) || le instanceof Player) return;
+        if (handles(le)) BODIES.add(le);
+    }
+
+    public static void onLeave(EntityLeaveLevelEvent e) {
+        if (!e.getLevel().isClientSide && e.getEntity() instanceof LivingEntity le) BODIES.remove(le);
+    }
+
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         RINGS.remove(e.getEntity().getId());
     }
 
     public static void onServerStopped(ServerStoppedEvent e) {
         RINGS.clear();
+        BODIES.clear();
     }
 }

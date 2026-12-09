@@ -348,6 +348,16 @@ public final class CoreBricksTests {
             if (amputated.traceFirst(new net.minecraft.world.phys.Vec3(9.65, 64.76, 13.0),
                     new net.minecraft.world.phys.Vec3(9.65, 64.76, 7.0), 0.0) != null)
                 h.fail("Отнятая рука без протеза поймала пулю");
+
+            // Присед: голова игры на 4,2 пикселя ниже и не сдвинута вперёд, ноги на 4 пикселя сзади (0.17.12)
+            p.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+            var crouch = faygolover.rpcore.api.hitbox.RpHitboxes.current(p);
+            var head = crouch.box(faygolover.rpcore.api.hitbox.SkeletonBox.HEAD);
+            var shin = crouch.box(faygolover.rpcore.api.hitbox.SkeletonBox.RIGHT_LOWER_LEG);
+            if (crouch.poseKind() != faygolover.rpcore.api.hitbox.PoseKind.CROUCHING
+                    || Math.abs(head.cy - (64 + 23.8 * 15 / 256 - 0.125)) > 0.01 || Math.abs(head.cz - 10.0) > 0.01
+                    || Math.abs(shin.cz - (10.0 - 4 * 15 / 256.0)) > 0.01)
+                h.fail("Присед не совпал с моделью: голова " + head.cy + "/" + head.cz + ", голень " + shin.cz);
         } finally {
             PlayerStoreTests.remove(h, p);
         }

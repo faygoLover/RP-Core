@@ -7,3 +7,8 @@ out/
 # Пароль замка семейства — только локально
 lock.local.properties
 libs/*.jar
+# Служебные файлы Java LSP
+.classpath
+.project
+.settings/
+bin/

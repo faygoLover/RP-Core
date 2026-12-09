@@ -270,6 +270,7 @@ public interface BodyProvider {
     /**
      * Строить ли для этой сущности 11-боксовый анатомический скелет ({@link faygolover.rpcore.api.hitbox.RpHitboxes}).
      * По умолчанию — для всех игроков; мод тела включает его также для тел вышедших игроков, трупов и человекоподобных NPC.
+     * Ответ для сущности не должен меняться: историю поз не-игроков Core заводит при их появлении в мире.
      * @since 0.17.11
      */
     default boolean skeletonHandles(net.minecraft.world.entity.LivingEntity entity) {

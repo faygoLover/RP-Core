@@ -28,6 +28,10 @@ public final class SkeletonPoses {
     private SkeletonPoses() {}
 
     private static final double PX = Obb.PIXEL;
+    /** На сколько блоков опускается модель, сидящая прямо на земле. */
+    private static final double GROUND_SIT_DROP = 0.6;
+    /** PlayerRenderer.getRenderOffset: присевшего игра рисует на 0,125 блока ниже. */
+    private static final double CROUCH_RENDER_DROP = 0.125;
 
     /** Компактный снимок состояния сущности для буфера истории (интерполируется по времени). */
     public record Snapshot(
@@ -37,8 +41,9 @@ public final class SkeletonPoses {
             double horizSpeed,
             int activeMask,
             PoseKind kind,
+            int weapon,
             @Nullable LyingPose lying,
-            @Nullable EmotePoseReader.EmoteFrame emote,
+            @Nullable ModelPose emote,
             double scale
     ) {
         public Snapshot lerp(Snapshot next, double alpha) {
@@ -62,6 +67,7 @@ public final class SkeletonPoses {
                     Mth.lerp(alpha, this.horizSpeed, next.horizSpeed),
                     t < 0.5f ? this.activeMask : next.activeMask,
                     t < 0.5f ? this.kind : next.kind,
+                    t < 0.5f ? this.weapon : next.weapon,
                     lp,
                     t < 0.5f ? this.emote : next.emote,
                     this.scale
@@ -73,14 +79,16 @@ public final class SkeletonPoses {
         BodyProvider bp = RpCoreAPI.body();
         int activeMask = bp != null ? bp.skeletonActiveBoxes(e) : SkeletonBox.ALL_MASK;
         LyingPose lying = bp != null ? bp.skeletonLyingPose(e) : null;
-        EmotePoseReader.EmoteFrame emote = null;
+        ModelPose emote = null;
         PoseKind kind;
+        double y = e.getY();
+        int weapon = lying == null ? weaponStance(e, bp) : 0;
 
         if (lying != null) {
             kind = lying.hanging() ? PoseKind.HANGING : PoseKind.LYING_BACK;
         } else {
             if (e instanceof Player p && !e.level().isClientSide) {
-                emote = EmotePoseReader.read(p.getUUID());
+                emote = EmotePoseReader.read(p.getUUID(), ModelPose.standing(headRelYaw(e.getYHeadRot(), e.yBodyRot), headPitch(e.getXRot())));
             }
             if (emote != null) {
                 kind = PoseKind.EMOTE;
@@ -89,12 +97,13 @@ public final class SkeletonPoses {
                 kind = PoseKind.LYING_BACK;
             } else if (isSitting(e)) {
                 kind = PoseKind.SITTING;
+                // /sit без Emotecraft: сидит на земле, а не на сиденье транспорта.
+                if (e.getVehicle() == null) y -= GROUND_SIT_DROP;
             } else if (isCrawlingOrSwimming(e)) {
                 kind = PoseKind.CRAWLING;
             } else if (e.isCrouching()) {
                 kind = PoseKind.CROUCHING;
             } else {
-                int weapon = weaponStance(e, bp);
                 kind = weapon == 2 ? PoseKind.AIMING : weapon == 1 ? PoseKind.HOLDING_ARM : PoseKind.STANDING;
             }
         }
@@ -108,11 +117,12 @@ public final class SkeletonPoses {
 
         return new Snapshot(
                 nowMs,
-                e.getX(), e.getY(), e.getZ(),
+                e.getX(), y, e.getZ(),
                 e.yBodyRot, e.getYHeadRot(), e.getXRot(),
                 horizSpeed,
                 activeMask,
                 kind,
+                weapon,
                 lying,
                 emote,
                 scale
@@ -158,105 +168,42 @@ public final class SkeletonPoses {
             return buildCrawling(s, u);
         }
         if (s.kind == PoseKind.EMOTE && s.emote != null) {
-            return buildEmote(s, u);
+            return s.emote.build(s.x, s.y, s.z, s.bodyYaw, u, 0.0, s.activeMask, PoseKind.EMOTE);
         }
         return buildUpright(s, u, legRunPadPx);
     }
 
+    static double headRelYaw(float headYaw, float bodyYaw) {
+        return Math.toRadians(Mth.wrapDegrees(headYaw - bodyYaw));
+    }
+
+    static double headPitch(float pitch) {
+        return Math.toRadians(Mth.clamp(pitch, -90f, 90f));
+    }
+
     // ------------------------------------------------------------------ стоя, присед, сидя, с оружием, подвешенный
 
+    /** Углы и точки крепления — те же, что ставит {@code HumanoidModel.setupAnim}, чтобы коробки совпадали с картинкой. */
     private static BodySkeleton buildUpright(Snapshot s, double u, double legRunPadPx) {
         float bodyYaw = s.kind == PoseKind.HANGING && s.lying != null ? s.lying.yaw() : s.bodyYaw;
-        Frame root = Frame.fromYaw(bodyYaw);
-        Vec3 origin = new Vec3(s.x, s.y, s.z);
-
-        double hipY = 12.0;
-        double hipZ = 0.0;
-        double torsoPitch = 0.0;
-        double chestExtraPitch = 0.0;
-
-        double rThighPitch = 0.0, rKneeBend = 0.0, rThighRoll = 0.0;
-        double lThighPitch = 0.0, lKneeBend = 0.0, lThighRoll = 0.0;
-
-        double rArmPitch = 0.0, rArmYaw = 0.0, rArmRoll = 0.0, rElbowBend = 0.0;
-        double lArmPitch = 0.0, lArmYaw = 0.0, lArmRoll = 0.0, lElbowBend = 0.0;
-
+        ModelPose pose = ModelPose.standing(headRelYaw(s.headYaw, bodyYaw), headPitch(s.headPitch));
+        double y = s.y;
         switch (s.kind) {
             case CROUCHING -> {
-                // В приседе таз чуть ниже и сдвинут назад, спина наклонена вперёд, колени согнуты.
-                hipY = 10.2;
-                hipZ = -2.2;
-                torsoPitch = Math.toRadians(28.0);
-                chestExtraPitch = Math.toRadians(4.0);
-                rThighPitch = lThighPitch = Math.toRadians(-32.0);
-                rKneeBend = lKneeBend = Math.toRadians(36.0);
-                rArmPitch = lArmPitch = Math.toRadians(18.0);
+                pose = pose.crouching();
+                y -= CROUCH_RENDER_DROP * s.scale;
             }
-            case SITTING -> {
-                // Сидя: таз опущен, бёдра вперёд ~82°, голени вниз.
-                hipY = 6.5;
-                hipZ = -1.0;
-                rThighPitch = lThighPitch = Math.toRadians(-82.0);
-                rThighRoll = Math.toRadians(6.0);
-                lThighRoll = Math.toRadians(-6.0);
-                rKneeBend = lKneeBend = Math.toRadians(80.0);
-                rArmPitch = lArmPitch = Math.toRadians(-25.0);
-                rElbowBend = lElbowBend = Math.toRadians(-25.0);
-            }
-            case HOLDING_ARM -> {
-                // Оружие в руках у груди (от бедра / наготове).
-                rArmPitch = Math.toRadians(-52.0);
-                rArmYaw = Math.toRadians(-14.0);
-                rElbowBend = Math.toRadians(-32.0);
-                lArmPitch = Math.toRadians(-58.0);
-                lArmYaw = Math.toRadians(26.0);
-                lElbowBend = Math.toRadians(-35.0);
-            }
-            case AIMING -> {
-                // Прицеливание: обе руки подняты перед грудью и плечом.
-                rArmPitch = Math.toRadians(-85.0);
-                rArmYaw = Math.toRadians(-16.0);
-                rElbowBend = Math.toRadians(-18.0);
-                lArmPitch = Math.toRadians(-82.0);
-                lArmYaw = Math.toRadians(32.0);
-                lElbowBend = Math.toRadians(-24.0);
-            }
+            case SITTING -> pose = pose.riding();
             default -> {}
         }
-
-        Obb[] out = new Obb[SkeletonBox.COUNT];
-
-        // Точка поясницы / таза
-        Vec3 pelvis = add(origin, root, 0, hipY * u, hipZ * u);
-
-        // Живот (от поясницы вверх на 5 пикселей)
-        Frame abdF = root.pitchForward(torsoPitch);
-        Vec3 abdCenter = add(pelvis, abdF, 0, 2.5 * u, 0);
-        out[SkeletonBox.ABDOMEN.ordinal()] = abdF.toObb(abdCenter, 4.0 * u, 2.5 * u, 2.0 * u);
-
-        // Грудь (от верха живота вверх на 7 пикселей)
-        Vec3 midSpine = add(pelvis, abdF, 0, 5.0 * u, 0);
-        Frame chestF = abdF.pitchForward(chestExtraPitch);
-        Vec3 chestCenter = add(midSpine, chestF, 0, 3.5 * u, 0);
-        out[SkeletonBox.CHEST.ordinal()] = chestF.toObb(chestCenter, 4.0 * u, 3.5 * u, 2.0 * u);
-
-        // Шея и голова (8x8x8 от верха груди)
-        Vec3 neck = add(midSpine, chestF, 0, 7.0 * u, 0);
-        double headRelYaw = Math.toRadians(Mth.wrapDegrees(s.headYaw - bodyYaw));
-        double headPitchRad = Math.toRadians(Mth.clamp(s.headPitch, -85f, 85f));
-        Frame headF = chestF.yaw(headRelYaw).pitchForward(headPitchRad);
-        Vec3 headCenter = add(neck, headF, 0, 4.0 * u, 0);
-        out[SkeletonBox.HEAD.ordinal()] = headF.toObb(headCenter, 4.0 * u, 4.0 * u, 4.0 * u);
-
-        // Руки: пивот плеча на 2 пикселя ниже верха груди и ±6 пикселей вбок
-        buildArm(out, true, neck, chestF, u, rArmPitch, rArmYaw, rArmRoll, rElbowBend);
-        buildArm(out, false, neck, chestF, u, lArmPitch, lArmYaw, lArmRoll, lElbowBend);
-
-        // Ноги: пивот бедра в pelvis ±2 пикселя вбок
-        buildLeg(out, true, pelvis, root, u, rThighPitch, 0.0, rThighRoll, rKneeBend, legRunPadPx);
-        buildLeg(out, false, pelvis, root, u, lThighPitch, 0.0, lThighRoll, lKneeBend, legRunPadPx);
-
-        return new BodySkeleton(out, s.activeMask, s.kind);
+        int weapon = switch (s.kind) {
+            case HOLDING_ARM -> 1;
+            case AIMING -> 2;
+            case CROUCHING, SITTING -> s.weapon;
+            default -> 0;
+        };
+        if (weapon > 0) pose = pose.withWeapon(weapon == 2);
+        return pose.build(s.x, y, s.z, bodyYaw, u, legRunPadPx, s.activeMask, s.kind);
     }
 
     // ------------------------------------------------------------------ лёжа на спине (DownedPose / BodyStubRenderer)
@@ -265,7 +212,7 @@ public final class SkeletonPoses {
         LyingPose lp = s.lying != null ? s.lying : LyingPose.onGround(s.bodyYaw);
         // Сначала строим ровный скелет относительно (0,0,0) с yaw = 0, затем применяем мировую матрицу DownedPose:
         // сдвиг ступней на dir * forwardShift + (0, lift, 0) и наклон назад на 90° (голова в -dir, лицо вверх +Y).
-        Snapshot localSnap = new Snapshot(s.timeMs, 0, 0, 0, 0f, 0f, 0f, 0.0, s.activeMask, PoseKind.STANDING, null, null, s.scale);
+        Snapshot localSnap = new Snapshot(s.timeMs, 0, 0, 0, 0f, 0f, 0f, 0.0, s.activeMask, PoseKind.STANDING, 0, null, null, s.scale);
         BodySkeleton upright = buildUpright(localSnap, u, 0.0);
 
         double yawRad = Math.toRadians(lp.yaw());
@@ -319,18 +266,18 @@ public final class SkeletonPoses {
     // ------------------------------------------------------------------ ползком / плавание (лицом вниз, голова вперёд)
 
     private static BodySkeleton buildCrawling(Snapshot s, double u) {
-        Snapshot localSnap = new Snapshot(s.timeMs, 0, 0, 0, 0f, Mth.wrapDegrees(s.headYaw - s.bodyYaw),
-                Mth.clamp(s.headPitch + 55f, -60f, 60f), 0.0, s.activeMask, PoseKind.STANDING, null, null, s.scale);
-        BodySkeleton upright = buildUpright(localSnap, u, 0.0);
+        // HumanoidModel в позе плавания: голова поднята на 45°, руки вытянуты вперёд.
+        BodySkeleton upright = ModelPose.standing(headRelYaw(s.headYaw, s.bodyYaw), -Math.PI / 4).armsForwardProne()
+                .build(0, 0, 0, 0f, u, 0.0, s.activeMask, PoseKind.CRAWLING);
 
         double yawRad = Math.toRadians(s.bodyYaw);
         double dirX = -Math.sin(yawRad), dirZ = Math.cos(yawRad);
         double rightX = -Math.cos(yawRad), rightZ = -Math.sin(yawRad);
 
-        // В ванильной позе плавания точка игрока — у груди/живота, голова идёт вперёд (+dir), ноги назад (-dir), лицо вниз (-Y).
-        double baseX = s.x - dirX * 0.9;
-        double baseY = s.y + 0.24;
-        double baseZ = s.z - dirZ * 0.9;
+        // PlayerRenderer.setupRotations: поворот на −90° и сдвиг (0, −1, 0,3): голова вперёд (+dir), ноги назад, лицо вниз.
+        double baseX = s.x - dirX;
+        double baseY = s.y + 0.3;
+        double baseZ = s.z - dirZ;
 
         Obb[] out = new Obb[SkeletonBox.COUNT];
         for (SkeletonBox b : SkeletonBox.VALUES) {
@@ -343,144 +290,5 @@ public final class SkeletonPoses {
             out[b.ordinal()] = new Obb(c.x, c.y, c.z, r.x, r.y, r.z, up.x, up.y, up.z, fw.x, fw.y, fw.z, o.hx, o.hy, o.hz);
         }
         return new BodySkeleton(out, s.activeMask, PoseKind.CRAWLING);
-    }
-
-    // ------------------------------------------------------------------ эмоции Emotecraft (включая /sit и /lay)
-
-    private static BodySkeleton buildEmote(Snapshot s, double u) {
-        EmotePoseReader.EmoteFrame em = s.emote;
-        Frame root = Frame.fromYaw(s.bodyYaw);
-        // В player-animation-lib сдвиг body задаётся в модельных пикселях (ось Y вниз в модели -> -y вверх в мире).
-        Vec3 bodyShift = add(new Vec3(s.x, s.y, s.z), root,
-                -em.body().x() * u, (12.0 - em.body().y()) * u, em.body().z() * u);
-
-        Frame bodyF = root.yaw(-em.body().yaw()).pitchForward(em.body().pitch()).roll(em.body().roll());
-        Obb[] out = new Obb[SkeletonBox.COUNT];
-
-        // Живот и грудь с учётом возможного bend торса
-        Vec3 abdCenter = add(bodyShift, bodyF, 0, 2.5 * u, 0);
-        out[SkeletonBox.ABDOMEN.ordinal()] = bodyF.toObb(abdCenter, 4.0 * u, 2.5 * u, 2.0 * u);
-
-        Vec3 midSpine = add(bodyShift, bodyF, 0, 5.0 * u, 0);
-        Frame chestF = bodyF.pitchForward(em.body().bend());
-        Vec3 chestCenter = add(midSpine, chestF, 0, 3.5 * u, 0);
-        out[SkeletonBox.CHEST.ordinal()] = chestF.toObb(chestCenter, 4.0 * u, 3.5 * u, 2.0 * u);
-
-        Vec3 neck = add(midSpine, chestF, 0, 7.0 * u, 0);
-        Frame headF = chestF.yaw(-em.head().yaw()).pitchForward(em.head().pitch()).roll(em.head().roll());
-        Vec3 headCenter = add(neck, headF, 0, 4.0 * u, 0);
-        out[SkeletonBox.HEAD.ordinal()] = headF.toObb(headCenter, 4.0 * u, 4.0 * u, 4.0 * u);
-
-        buildArm(out, true, neck, chestF, u, em.rightArm().pitch(), -em.rightArm().yaw(), em.rightArm().roll(), em.rightArm().bend());
-        buildArm(out, false, neck, chestF, u, em.leftArm().pitch(), -em.leftArm().yaw(), em.leftArm().roll(), em.leftArm().bend());
-
-        buildLeg(out, true, bodyShift, bodyF, u, em.rightLeg().pitch(), -em.rightLeg().yaw(), em.rightLeg().roll(), em.rightLeg().bend(), 0.0);
-        buildLeg(out, false, bodyShift, bodyF, u, em.leftLeg().pitch(), -em.leftLeg().yaw(), em.leftLeg().roll(), em.leftLeg().bend(), 0.0);
-
-        return new BodySkeleton(out, s.activeMask, PoseKind.EMOTE);
-    }
-
-    // ------------------------------------------------------------------ сегменты рук и ног
-
-    private static void buildArm(Obb[] out, boolean rightSide, Vec3 neck, Frame chestF, double u,
-                                 double pitch, double yaw, double roll, double elbowBend) {
-        double side = rightSide ? 1.0 : -1.0;
-        // Пивот плеча: ±6 пикс. вбок, -2 пикс. вниз от верха груди.
-        Vec3 shoulder = add(neck, chestF, side * 6.0 * u, -2.0 * u, 0);
-        Frame upperF = chestF.yaw(yaw).pitchForward(pitch).roll(roll);
-        // Верхний сегмент 5 пикс.: от +2 выше пивота до -3 ниже пивота (центр на -0,5 от пивота).
-        Vec3 upperCenter = add(shoulder, upperF, 0, -0.5 * u, 0);
-        out[(rightSide ? SkeletonBox.RIGHT_UPPER_ARM : SkeletonBox.LEFT_UPPER_ARM).ordinal()] =
-                upperF.toObb(upperCenter, 2.0 * u, 2.5 * u, 2.0 * u);
-
-        // Сустав локтя: -3 пикс. от пивота плеча; нижний сегмент 7 пикс. вниз.
-        Vec3 elbow = add(shoulder, upperF, 0, -3.0 * u, 0);
-        Frame lowerF = upperF.pitchForward(elbowBend);
-        Vec3 lowerCenter = add(elbow, lowerF, 0, -3.5 * u, 0);
-        out[(rightSide ? SkeletonBox.RIGHT_LOWER_ARM : SkeletonBox.LEFT_LOWER_ARM).ordinal()] =
-                lowerF.toObb(lowerCenter, 2.0 * u, 3.5 * u, 2.0 * u);
-    }
-
-    private static void buildLeg(Obb[] out, boolean rightSide, Vec3 pelvis, Frame pelvisF, double u,
-                                 double pitch, double yaw, double roll, double kneeBend, double runPadPx) {
-        double side = rightSide ? 1.0 : -1.0;
-        Vec3 hip = add(pelvis, pelvisF, side * 2.0 * u, 0, 0);
-        Frame upperF = pelvisF.yaw(yaw).pitchForward(pitch).roll(roll);
-        Vec3 upperCenter = add(hip, upperF, 0, -3.0 * u, 0);
-        double hz = (2.0 + runPadPx) * u;
-        out[(rightSide ? SkeletonBox.RIGHT_UPPER_LEG : SkeletonBox.LEFT_UPPER_LEG).ordinal()] =
-                upperF.toObb(upperCenter, 2.0 * u, 3.0 * u, hz);
-
-        Vec3 knee = add(hip, upperF, 0, -6.0 * u, 0);
-        Frame lowerF = upperF.pitchForward(kneeBend);
-        Vec3 lowerCenter = add(knee, lowerF, 0, -3.0 * u, 0);
-        out[(rightSide ? SkeletonBox.RIGHT_LOWER_LEG : SkeletonBox.LEFT_LOWER_LEG).ordinal()] =
-                lowerF.toObb(lowerCenter, 2.0 * u, 3.0 * u, hz);
-    }
-
-    private static Vec3 add(Vec3 origin, Frame f, double dr, double du, double df) {
-        return new Vec3(
-                origin.x + f.rx * dr + f.ux * du + f.fx * df,
-                origin.y + f.ry * dr + f.uy * du + f.fy * df,
-                origin.z + f.rz * dr + f.uz * du + f.fz * df
-        );
-    }
-
-    /** Ортонормированный локальный базис кости: right (+X), up (+Y), forward (+Z). */
-    private record Frame(
-            double rx, double ry, double rz,
-            double ux, double uy, double uz,
-            double fx, double fy, double fz
-    ) {
-        static Frame fromYaw(float yawDeg) {
-            double y = Math.toRadians(yawDeg);
-            double sin = Math.sin(y), cos = Math.cos(y);
-            return new Frame(
-                    -cos, 0.0, -sin,
-                    0.0, 1.0, 0.0,
-                    -sin, 0.0, cos
-            );
-        }
-
-        /**
-         * Наклон вперёд/назад вокруг оси {@code right} в конвенции ModelPart.xRot:
-         * положительный угол наклоняет верх (+up) вперёд (+forward), а низ (-up, свисающие руки и ноги) уводит назад (-forward);
-         * отрицательный угол поднимает свисающую руку или ногу вперёд (+forward).
-         */
-        Frame pitchForward(double rad) {
-            if (Math.abs(rad) < 1e-7) return this;
-            double c = Math.cos(rad), s = Math.sin(rad);
-            return new Frame(
-                    rx, ry, rz,
-                    ux * c + fx * s, uy * c + fy * s, uz * c + fz * s,
-                    fx * c - ux * s, fy * c - uy * s, fz * c - uz * s
-            );
-        }
-
-        /** Поворот вокруг локальной вертикали {@code up} (положительный — вправо по часовой сверху, как yRot в Minecraft). */
-        Frame yaw(double rad) {
-            if (Math.abs(rad) < 1e-7) return this;
-            double c = Math.cos(rad), s = Math.sin(rad);
-            return new Frame(
-                    rx * c - fx * s, ry * c - fy * s, rz * c - fz * s,
-                    ux, uy, uz,
-                    fx * c + rx * s, fy * c + ry * s, fz * c + rz * s
-            );
-        }
-
-        /** Отведение вбок вокруг оси {@code forward}: положительный угол отводит нижний конец (-up) вправо (+right). */
-        Frame roll(double rad) {
-            if (Math.abs(rad) < 1e-7) return this;
-            double c = Math.cos(rad), s = Math.sin(rad);
-            return new Frame(
-                    rx * c + ux * s, ry * c + uy * s, rz * c + uz * s,
-                    ux * c - rx * s, uy * c - ry * s, uz * c - rz * s,
-                    fx, fy, fz
-            );
-        }
-
-        Obb toObb(Vec3 center, double hx, double hy, double hz) {
-            return new Obb(center.x, center.y, center.z, rx, ry, rz, ux, uy, uz, fx, fy, fz, hx, hy, hz);
-        }
     }
 }

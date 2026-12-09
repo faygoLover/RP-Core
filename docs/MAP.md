@@ -72,7 +72,7 @@ Needs восстанавливает сон.
 | `api.hitbox` | анатомический скелет из 11 ориентированных коробок (OBB) и его секундная история под пинг (0.17.11) | `RpHitboxes`, `BodySkeleton`, `SkeletonBox`, `Obb` |
 | `api.client` | клиентские розетки: вкладки окна перков других модов (0.17.3; в окне ведущего вкладка знает, про кого окно, 0.17.6) | `PerkWindowTabs` |
 | `data` | внутренняя часть данных игрока | `PlayerStores` |
-| `hitbox` | построение поз 11 коробок (стоя, присед, сидя, с оружием, лёжа на спине, ползком, эмоции Emotecraft) и кольцевой буфер истории | `SkeletonPoses`, `SkeletonHistory`, `EmotePoseReader` |
+| `hitbox` | построение поз 11 коробок (стоя, присед, сидя, с оружием, лёжа на спине, ползком, эмоции Emotecraft) и кольцевой буфер истории. Позы задаются углами и креплениями модели игрока, как в `HumanoidModel.setupAnim` и player-animation-lib (0.17.12) | `SkeletonPoses`, `ModelPose`, `SkeletonHistory`, `EmotePoseReader` |
 | `time` | время RP | `RpTime`; команда — `command/TimeCommand` |
 | `pose` | позы `/sit`, `/lay`, сон `/sleep` | `Postures` |
 | `profile` | анкета тела, вкусы, вайп персонажа, память состояния тела (гистерезис) | `ProfileServer`, `CharacterWipe`, `BodyStates` |

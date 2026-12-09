@@ -1,18 +1,18 @@
 # RP Core — указатель кода
 
-Создано `python _family/tools/mapgen.py`, версия мода 0.17.11-1.20.1-forge.
+Создано `python _family/tools/mapgen.py`, версия мода 0.17.12-1.20.1-forge.
 **Руками не править**: пересоздаётся скриптом. Смысл, потоки работы и рецепты — в `docs/MAP.md`.
 Разбор по шаблонам, без компиляции: необычно оформленная регистрация может отсутствовать в списках.
 
-Всего: 131 файлов, 13646 строк Java.
+Всего: 132 файлов, 13605 строк Java.
 
 ## 1. Пакеты
 
 | Пакет | Файлов | Строк |
 |---|---:|---:|
-| `faygolover.rpcore` | 2 | 213 |
+| `faygolover.rpcore` | 2 | 215 |
 | `faygolover.rpcore.access` | 2 | 151 |
-| `faygolover.rpcore.api` | 24 | 2813 |
+| `faygolover.rpcore.api` | 24 | 2814 |
 | `faygolover.rpcore.api.client` | 1 | 99 |
 | `faygolover.rpcore.api.config` | 1 | 352 |
 | `faygolover.rpcore.api.data` | 3 | 461 |
@@ -27,9 +27,9 @@
 | `faygolover.rpcore.command` | 3 | 617 |
 | `faygolover.rpcore.data` | 1 | 202 |
 | `faygolover.rpcore.effect` | 2 | 187 |
-| `faygolover.rpcore.gametest` | 4 | 966 |
+| `faygolover.rpcore.gametest` | 4 | 976 |
 | `faygolover.rpcore.gm` | 15 | 1621 |
-| `faygolover.rpcore.hitbox` | 3 | 748 |
+| `faygolover.rpcore.hitbox` | 4 | 694 |
 | `faygolover.rpcore.network` | 8 | 553 |
 | `faygolover.rpcore.photo` | 2 | 386 |
 | `faygolover.rpcore.pose` | 3 | 360 |
@@ -40,7 +40,7 @@
 
 ### `faygolover.rpcore`
 - `CoreConfig`, 75 — Общий конфиг RP Core: config/rpcore-common.toml.
-- `RpCore`, 138 — RP Core — общая библиотека семейства RP-модов (RP Perks, RP Stamina, RP Medicine, RP Culinary, RP PDA).
+- `RpCore`, 140 — RP Core — общая библиотека семейства RP-модов (RP Perks, RP Stamina, RP Medicine, RP Culinary, RP PDA).
 
 ### `faygolover.rpcore.access`
 - `AccessServer`, 51 — Выдача доступа к скрытым предметам с сервера: ведущим (уровень прав из [access] конфига Core) на выделенном сервере.
@@ -50,7 +50,7 @@
 - `BaggableBody` (interface), 21 — Сущность-труп, которую можно подобрать пустой в мешок для трупов (RP Medicine) и выложить обратно на землю.
 - `BodyNorms`, 125 — Общие формулы тела, чтобы все моды семейства считали одинаково (дизайн — RP Stamina Sports, docs/06 п.
 - `BodyProfile` (record), 75 — Анкета тела: пол, возраст, рост.
-- `BodyProvider` (interface), 303 — Мод, который ведёт тело игрока (сейчас — RP Medicine).
+- `BodyProvider` (interface), 304 — Мод, который ведёт тело игрока (сейчас — RP Medicine).
 - `BodyRulesProvider` (interface), 22 — Правила тела игрока: чего с ним не случается и во сколько раз он живучее (RP Boss — пресет босса).
 - `Consumables`, 163 — Общая база того, что пьют, едят и курят (датапак rpcore/consumables): вода, кофеин, алкоголь, никотин.
 - `DraggableBody` (interface), 20 — Сущность-тело, которое мод тела может волочь, как своё тело вышедшего игрока (RP Boss — труп).
@@ -165,7 +165,7 @@
 - `RpEffects`, 88 — Эффекты RP Core (0.8.1) и зелья к ним.
 
 ### `faygolover.rpcore.gametest`
-- `CoreBricksTests`, 357 — Малые общие механизмы RP Core 0.15–0.16: надетое (Worn) без Curios, эталон времени тела, Matcher, розетки с ответами по умолчанию (тело, психика, знания, свет, уровни навыков, питание), выдача достижения по id, гистерезис состояни…
+- `CoreBricksTests`, 367 — Малые общие механизмы RP Core 0.15–0.16: надетое (Worn) без Curios, эталон времени тела, Matcher, розетки с ответами по умолчанию (тело, психика, знания, свет, уровни навыков, питание), выдача достижения по id, гистерезис состояни…
 - `CoreTestData`, 85 — Тестовые данные игрока для игровых тестов RP Core.
 - `PlayerStoreTests`, 220 — Данные игрока с общим жизненным циклом (PlayerStore, PersistentTag): имя ветки в сохранении, копия при смерти и возврате из Края, повторная отправка клиенту, уборка при выходе, версия формата.
 - `SettingsBinderTests`, 304 — Привязка настроек к конфигу (SettingsBinder).
@@ -188,9 +188,10 @@
 - `WallHolderBlock`, 94 — Настенный держатель — как рамка: предмет прижат к грани блока-опоры (#FACING — куда смотрит предмет, опора сзади).
 
 ### `faygolover.rpcore.hitbox`
-- `EmotePoseReader`, 109 — Чтение текущих углов и сгибов эмоции Emotecraft на сервере (ServerEmoteAPI.getPlayedEmote).
-- `SkeletonHistory`, 152 — Кольцевой буфер серверных снимков поз (SkeletonPoses.Snapshot) за последние ~1,25 секунды (25 тиков) для согласования с лаг-компенсацией пули (TaCZ ServerHitboxLatencyFix).
-- `SkeletonPoses`, 487 — Построение 11 ориентированных коробок (BodySkeleton) по серверному состоянию сущности.
+- `EmotePoseReader`, 73 — Текущая поза эмоции Emotecraft на сервере (ServerEmoteAPI.getPlayedEmote), посчитанная тем же проигрывателем player-animation-lib, что и на клиенте.
+- `ModelPose` (record), 167 — Поза модели игрока в координатах самой модели: точки крепления в пикселях и углы xRot/yRot/zRot, как в ModelPart (Y вниз, Z назад, правая рука в −X).
+- `SkeletonHistory`, 159 — Кольцевой буфер серверных снимков поз (SkeletonPoses.Snapshot) за последние ~1,25 секунды (25 тиков) для согласования с лаг-компенсацией пули (TaCZ ServerHitboxLatencyFix).
+- `SkeletonPoses`, 295 — Построение 11 ориентированных коробок (BodySkeleton) по серверному состоянию сущности.
 
 ### `faygolover.rpcore.network`
 - `AccessPackets`, 31 — Пакеты замка семейства: сервер сообщает, выдан ли игроку доступ ведущего.
@@ -219,7 +220,7 @@
 ### `faygolover.rpcore.time`
 - `RpTime`, 88 — Время RP (/rptime, итоговый дизайн Medicine §6.2).
 
-Классов без описания: 0 из 131.
+Классов без описания: 0 из 132.
 
 ## 3. Подписки на события
 
@@ -228,7 +229,8 @@
 | `AttachCapabilitiesEvent` | `PlayerStores.onAttach` |
 | `BuildCreativeModeTabContentsEvent` | `ClientAccess.onBuildTab` |
 | `ClientChatReceivedEvent` | `ShowLogins.onChat` |
-| `EntityJoinLevelEvent` | `EffectSync.onJoin` |
+| `EntityJoinLevelEvent` | `EffectSync.onJoin`, `SkeletonHistory.onJoin` |
+| `EntityLeaveLevelEvent` | `SkeletonHistory.onLeave` |
 | `EntityRenderersEvent.AddLayers` | `ClientEffects.onLayers` |
 | `EntityRenderersEvent.RegisterRenderers` | `GmClient.onRenderers` |
 | `FMLClientSetupEvent` | `GmClient.onSetup` |
@@ -320,7 +322,7 @@
 
 ## 8. Что берёт из RP Core и что ему даёт
 
-Методы `RpCoreAPI` (сколько вызовов): `CommandInfo` 2, `CompatInfo` 5, `CompatState` 2, `Posture` 17, `addSkill` 1, `body` 4, `bodyFatPercent` 1, `bodyState` 1, `commands` 1, `compat` 2, `dayLengthSeconds` 1, `debugCommands` 1, `isSkillManaged` 1, `modules` 2, `nutrition` 1, `nutritionHandles` 1, `profile` 3, `registerCommand` 14, `registerModule` 1, `reportCompat` 3, `setProfile` 1, `setSkill` 1, `setTaste` 2, `skill` 1, `skillProgress` 1, `skillValue` 1, `taste` 1, `weightKg` 1, `wipeCharacter` 1.
+Методы `RpCoreAPI` (сколько вызовов): `CommandInfo` 2, `CompatInfo` 5, `CompatState` 2, `Posture` 17, `addSkill` 1, `body` 3, `bodyFatPercent` 1, `bodyState` 1, `commands` 1, `compat` 2, `dayLengthSeconds` 1, `debugCommands` 1, `isSkillManaged` 1, `modules` 2, `nutrition` 1, `nutritionHandles` 1, `profile` 3, `registerCommand` 14, `registerModule` 1, `reportCompat` 3, `setProfile` 1, `setSkill` 1, `setTaste` 2, `skill` 1, `skillProgress` 1, `skillValue` 1, `taste` 1, `weightKg` 1, `wipeCharacter` 1.
 
 События Core: `BodyProfileChangedEvent`, `ExertionEvent`, `PhotoChangedEvent`, `PictureChangedEvent`, `RpAlarmEvent`, `RpCharacterWipeEvent`, `RpConsumeEvent`, `RpPostureSleepEvent`, `RpPostureWakeEvent`, `RpSleepCountEvent`, `RpTimeSkipEvent`, `RpTimeSkipOfflineEvent`, `StaminaRestoredEvent`.
 
